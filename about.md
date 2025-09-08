@@ -9,7 +9,7 @@ permalink: /about/
 21yo data science undergrad in a love-hate relationship with maths.
 mainly interested into deep and reinforcement learning, focusing on gen and agentic models.
 
-currently Jr. **Data Science Intern @ FunctionizeAI** (Remote)\
+currently **Jr. Data Science Intern @ FunctionizeAI** (Remote)\
 **Undergrad Research in Exchange Program @ CIMAT** 
 
 ## what i work with
