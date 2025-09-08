@@ -273,7 +273,18 @@ ul li:hover{
     gap: 10px;
   }
   
-  .hero h1{
+  .hero-content{
+    flex-direction: column;
+    gap: 20px;
+    text-align: center;
+  }
+  
+  .hero-gif{
+    width: 150px;
+    height: 150px;
+  }
+  
+  .hero-text h1{
     font-size: 1.4rem;
   }
   
