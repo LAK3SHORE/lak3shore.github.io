@@ -1,473 +1,75 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&display=swap');
-
 :root{
-  /* Classic terminal color palette */
-  --bg: #0a0a0a;
-  --bg-secondary: #151515;
-  --surface: #1a1a1a;
-  --surface-light: #202020;
-  
-  /* Classic terminal colors - more muted */
-  --green: #00dd00;        /* Classic phosphor green */
-  --green-dim: #00aa00;
-  --cyan: #00aadd;         /* Muted cyan */
-  --cyan-dim: #0088bb;
-  --violet: #aa88dd;       /* Soft violet */
-  --violet-dim: #8866bb;
-  --amber: #ddaa00;        /* Classic amber */
-  --amber-dim: #bb8800;
-  
-  /* Text colors */
-  --text-primary: #d4d4d4;
-  --text-secondary: #888888;
-  --text-muted: #555555;
-  --text-dim: #333333;
-  
-  /* Interface */
-  --border: #333333;
-  --border-light: #444444;
-  --accent: var(--green);
-  
-  /* Layout */
-  --radius: 2px;
-  --pad: 20px;
-  --max: 840px;
-  --transition: all 0.3s ease;
-  
-  /* Subtle effects */
-  --glow-subtle: 0 0 3px currentColor;
-  --shadow-soft: 0 2px 8px rgba(0, 0, 0, 0.3);
+  --bg:#0f1115; --muted:#97a0af; --fg:#e6e9ef; --ink:#fff;
+  --link:#86bafc; --card:#171923; --border:#23283b; --accent:#cfcfe6;
+  --radius:14px; --pad:20px; --max:840px;
 }
 
-/* Reset and base styles */
-* { box-sizing: border-box; }
-html, body { height: 100%; }
-
-body {
-  margin: 0;
-  font-family: 'JetBrains Mono', 'Courier New', monospace;
-  background: var(--bg);
-  background-image: 
-    radial-gradient(circle at 20% 80%, rgba(0, 221, 0, 0.03) 0%, transparent 50%),
-    radial-gradient(circle at 80% 20%, rgba(0, 170, 221, 0.03) 0%, transparent 50%);
-  background-attachment: fixed;
-  color: var(--text-primary);
-  line-height: 1.6;
-  font-weight: 400;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:'Inter',system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+  background:var(--bg); color:var(--fg); line-height:1.6;
 }
-
-/* Typography with classic terminal styling */
-h1, h2, h3 { 
-  font-weight: 600; 
-  letter-spacing: 0.02em; 
+.byline {
+  margin: -8px 0 12px 0;
+  font-style: italic;
 }
+a{color:var(--link); text-decoration:none}
+a:hover{text-decoration:underline}
+.muted{color:var(--muted)}
+.small{font-size:0.9rem}
+.date{margin-left:8px}
+.site{display:flex; flex-direction:column}
+.site-header, .site-footer{max-width:var(--max); margin:0 auto; width:100%; padding:10px var(--pad)}
+.site-main{max-width:var(--max); margin:0 auto; width:100%; padding:20px var(--pad) 60px}
 
-h1 { 
-  font-size: 1.8rem; 
-  margin: 0 0 0.5em; 
-  color: var(--green);
-}
-
-h2 { 
-  font-size: 1.3rem; 
-  margin: 2em 0 0.75em; 
-  color: var(--cyan);
-  border-left: 2px solid var(--cyan);
-  padding-left: 12px;
-}
-
-h3 { 
-  font-size: 1.1rem; 
-  margin: 1.5em 0 0.5em; 
-  color: var(--violet);
-}
-
-/* Classic terminal links */
-a {
-  color: var(--cyan);
-  text-decoration: none;
-  transition: var(--transition);
-  border-bottom: 1px solid transparent;
-}
-
-a:hover {
-  color: var(--green);
-  border-bottom-color: var(--green);
-}
-
-/* Code styling with classic terminal feel */
-code {
-  background: var(--surface);
-  color: var(--green);
-  padding: 3px 8px;
-  border-radius: var(--radius);
-  font-size: 0.9em;
-  border: 1px solid var(--border);
-  font-family: inherit;
-}
-
-pre {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 3px solid var(--green);
-  border-radius: var(--radius);
-  padding: 20px;
-  overflow-x: auto;
-  margin: 1.5em 0;
-  position: relative;
-}
-
-pre:before {
-  content: '$ terminal';
-  position: absolute;
-  top: -1px;
-  right: 0;
-  background: var(--border);
-  color: var(--text-secondary);
-  padding: 4px 12px;
-  font-size: 0.7rem;
-  letter-spacing: 0.1em;
-}
-
-pre code {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--text-primary);
-}
-
-/* Utility classes */
-.muted { color: var(--text-muted); }
-.small { font-size: 0.85rem; }
-.date { 
-  margin-left: 8px; 
-  font-size: 0.8rem;
-  color: var(--amber);
-}
-
-/* Layout */
-.site {
-  display: flex; 
-  flex-direction: column; 
-  min-height: 100vh;
-}
-
-.site-header, .site-footer {
-  max-width: var(--max); 
-  margin: 0 auto; 
-  width: 100%; 
-  padding: 15px var(--pad);
-}
-
-.site-main {
-  max-width: var(--max); 
-  margin: 0 auto; 
-  width: 100%; 
-  padding: 30px var(--pad) 60px; 
-  flex: 1;
-}
-
-/* Navigation with subtle terminal styling */
-.nav {
-  display: flex; 
-  align-items: center; 
-  gap: 16px; 
-  padding: 12px 20px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  margin-bottom: 20px;
-  position: relative;
-  overflow: hidden;
-}
-
-.nav:before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--green), transparent);
-  animation: scanline 4s linear infinite;
-}
-
-.nav .logo {
-  font-weight: 700;
-  color: var(--green);
-  padding: 8px 16px;
-  border: 1px solid var(--green);
-  border-radius: var(--radius);
-  transition: var(--transition);
-  background: var(--bg-secondary);
-}
-
-.nav .logo:hover {
-  background: var(--surface-light);
-  color: var(--green);
-  box-shadow: var(--glow-subtle);
-}
-
-.nav ul {
-  display: flex; 
-  gap: 20px; 
-  list-style: none; 
-  padding: 0; 
-  margin: 0;
-}
-
-.nav li a {
-  padding: 8px 12px;
-  border-radius: var(--radius);
-  transition: var(--transition);
-  font-size: 0.9rem;
-}
-
-.nav li a:hover {
-  background: var(--surface-light);
-  border-bottom: none;
-  color: var(--green);
-}
-
-.nav a.active {
-  color: var(--cyan);
-  font-weight: 600;
-  background: var(--surface-light);
-  border-left: 2px solid var(--cyan);
-}
-
-.nav .spacer { flex: 1; }
-
-/* Socials with minimal styling */
 .socials {
   display: flex;
   align-items: center;
-  gap: 12px;
 }
 
 .socials a {
-  color: var(--text-secondary);
+  margin-left: 12px;
+  color: var(--muted);
   display: inline-block;
-  width: 20px;
-  height: 20px;
-  transition: var(--transition);
-  padding: 6px;
-  border-radius: var(--radius);
+  width: 18px;
+  height: 18px;
 }
 
 .socials a:hover {
-  color: var(--violet);
-  background: var(--surface-light);
-  border-bottom: none;
+  color: var(--fg);
 }
 
 .socials svg {
-  width: 20px;
-  height: 20px;
-  opacity: 0.8;
-  transition: var(--transition);
+  width: 18px;
+  height: 18px;
+  opacity: 0.7;
+  transition: opacity 0.2s;
   display: block;
 }
 
-.socials svg:hover { opacity: 1; }
-
-/* Hero section with subtle terminal feel */
-.hero {
-  padding: 10px 0 20px; 
-  text-align: left;
-  position: relative;
-  margin-bottom: 40px;
-}
-
-.hero h1 {
-  margin: 0 0 12px 0;
-  font-size: 2.5rem;
-  color: var(--green);
-}
-
-.byline {
-  margin: -8px 0 16px 0;
-  font-style: italic;
-  color: var(--amber);
-}
-
-/* Post list with classic terminal styling */
-.post-list {
-  list-style: none; 
-  padding: 0; 
-  margin: 0;
-}
-
-.post-list li {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 20px 24px;
-  margin-bottom: 16px;
-  transition: var(--transition);
-  position: relative;
-}
-
-.post-list li:before {
-  content: '>';
-  position: absolute;
-  top: 20px;
-  left: 8px;
-  color: var(--green);
-  font-weight: bold;
-  opacity: 0;
-  transition: var(--transition);
-}
-
-.post-list li:hover {
-  border-color: var(--green);
-  background: var(--surface-light);
-  transform: translateX(8px);
-}
-
-.post-list li:hover:before {
+.socials svg:hover {
   opacity: 1;
 }
 
-.post-list a {
-  font-weight: 500;
-  font-size: 1.1rem;
-  border-bottom: none;
-  margin-left: 16px;
+.nav{display:flex; align-items:center; gap:12px}
+.nav .logo{font-weight:600; color:var(--accent); padding:6px 10px; border:1px solid var(--border); border-radius:999px}
+.nav ul{display:flex; gap:14px; list-style:none; padding:0; margin:0}
+.nav a.active{color:var(--ink); font-weight:600}
+.nav .spacer{flex:1}
+.nav .socials a{margin-left:10px; color:var(--muted)}
+
+.hero{padding:10px 0 20px}
+.hero h1{margin:0 0 6px 0; font-size:1.6rem}
+
+.post-list{list-style:none; padding:0; margin:0}
+.post-list li{
+  background:var(--card); border:1px solid var(--border); border-radius:var(--radius);
+  padding:14px 16px; margin-bottom:10px;
 }
 
-/* Post content */
-.post h1 {
-  margin: 0 0 12px; 
-  font-size: 2.2rem;
-  text-align: center;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: 12px;
-  color: var(--green);
-}
+.post h1{margin:0 0 8px}
+.post-body img{max-width:100%; border-radius:10px}
+.tag{margin-left:4px}
 
-.post-body {
-  font-size: 1rem;
-  line-height: 1.8;
-  margin-top: 30px;
-}
-
-.post-body img {
-  max-width: 100%;
-  border-radius: var(--radius);
-  margin: 2em 0;
-  border: 1px solid var(--border);
-  box-shadow: var(--shadow-soft);
-}
-
-/* Classic terminal tags */
-.tag {
-  margin-left: 6px;
-  padding: 3px 8px;
-  background: var(--bg-secondary);
-  border: 1px solid var(--violet);
-  border-radius: var(--radius);
-  font-size: 0.75rem;
-  transition: var(--transition);
-  color: var(--violet);
-}
-
-.tag:hover {
-  background: var(--surface-light);
-  color: var(--violet);
-  border-bottom: none;
-}
-
-/* Footer */
-.site-footer {
-  color: var(--text-muted);
-  border-top: 1px solid var(--border);
-  margin-top: auto;
-  text-align: center;
-  background: var(--surface);
-  font-size: 0.85rem;
-}
-
-/* Responsive design */
-@media (max-width: 768px) {
-  .nav { 
-    flex-wrap: wrap; 
-    gap: 12px; 
-    padding: 16px;
-  }
-  .nav ul { gap: 16px; }
-  .hero h1 { font-size: 2rem; }
-  .site-main { padding: 20px var(--pad) 40px; }
-  .post h1 { font-size: 1.8rem; }
-}
-
-/* Accessibility */
-a:focus, button:focus {
-  outline: 2px solid var(--cyan);
-  outline-offset: 2px;
-}
-
-/* Smooth scrolling */
-html { scroll-behavior: smooth; }
-
-/* Subtle animations */
-@keyframes scanline {
-  0% { transform: translateX(-100%); }
-  100% { transform: translateX(100%); }
-}
-
-@keyframes sweep {
-  0% { left: -100%; }
-  50% { left: 100%; }
-  100% { left: 100%; }
-}
-
-/* Terminal cursor effect */
-.terminal-cursor:after {
-  content: '█';
-  animation: blink 1s infinite;
-  color: var(--green);
-}
-
-@keyframes blink {
-  0%, 50% { opacity: 1; }
-  51%, 100% { opacity: 0; }
-}
-
-/* Enhance blockquotes with classic terminal style */
-blockquote {
-  border-left: 2px solid var(--violet);
-  padding: 16px 20px;
-  margin: 2em 0;
-  background: var(--surface);
-  border-radius: var(--radius);
-  font-style: italic;
-  color: var(--text-secondary);
-}
-
-/* Status indicators */
-.status-online:before {
-  content: '●';
-  color: var(--green);
-  margin-right: 6px;
-}
-
-.status-warning:before {
-  content: '⚠';
-  color: var(--amber);
-  margin-right: 6px;
-}
-
-/* Project section enhancements */
-.post-body h3 {
-  margin-top: 2.5em;
-  padding-bottom: 0.5em;
-  border-bottom: 1px solid var(--border);
-}
-
-.post-body strong {
-  color: var(--cyan);
-  font-weight: 600;
-}
+.site-footer{color:var(--muted); border-top:1px solid var(--border)}
