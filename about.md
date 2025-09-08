@@ -26,7 +26,7 @@ jupyter, git, docker, aws, google firestore
 python, R, SQL, bash
 
 ---
-when not fighting python indexes i'm probably listening to music, you can check my playlists on here [Music](https://music.apple.com/profile/alexturnerstan)
+when not fighting python indexes i'm probably listening to music, you can check my playlists on [here](https://music.apple.com/profile/alexturnerstan)☕️
 
 
 
