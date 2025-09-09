@@ -2,6 +2,7 @@
 layout: post
 title: "short-essay on illusions"
 description: brief and personal review over Apple's paper
+date: 2025-09-09
 ---
 
 # Short-essay on Illusions
