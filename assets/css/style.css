@@ -136,17 +136,7 @@ a:hover{text-decoration:underline; color: var(--cyan-dim)}
   font-style: italic;
 }
 
-.post-list{list-style:none; padding:0; margin:0}
-.post-list li{
-  background:var(--card); 
-  border:1px solid var(--border); 
-  border-radius:var(--radius);
-  padding:14px 16px; 
-  margin-bottom:10px;
-  transition: all 0.3s ease;
-  position: relative;
-  overflow: hidden;
-}
+/* Replace the existing .post-list li:hover and .post-list li:before rules with these: */
 
 .post-list li:before{
   content: '';
@@ -155,24 +145,25 @@ a:hover{text-decoration:underline; color: var(--cyan-dim)}
   left: 0;
   width: 3px;
   height: 100%;
-  background: linear-gradient(180deg, var(--cyan), var(--violet), var(--amber));
+  background: var(--cyan);
   opacity: 0;
   transition: opacity 0.3s ease;
 }
 
 .post-list li:hover{
-  border-color: var(--amber);
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(0, 170, 221, 0.1);
+  border-color: var(--cyan);
+  /* Removed: transform: translateY(-2px); */
+  /* Removed: box-shadow: 0 8px 25px rgba(0, 170, 221, 0.1); */
 }
 
 .post-list li:hover:before{
   opacity: 1;
 }
-border-color: var(--amber);
-  box-shadow: 0 8px 25px rgba(221, 170, 0, 0.12);
-}
 
+/* Optional: If you want the link text to also change color on hover */
+.post-list li:hover a{
+  color: var(--cyan);
+}
 .post h1{
   margin:0 0 8px;
   color: var(--fg);
