@@ -41,7 +41,7 @@ Just days after Apple's paper dropped, Anthropic published their rebuttal commen
 1.  **It's not reasoning failure, it's a word count problem**
 <br>Anthropic argued that the observed "collapse" primarily reflected **token limit constraints**—a count limit models have for processing or generating at once—rather than reasoning failures.
 2.  **Unsolvable Problems**
-<br>They also identified a critical flaw in the River Crossing experiment: some instances where having 6 or more actors using a boat with a capacity of 3 where **mathematically impossible** to solve.
+<br>They also identified a critical flaw in the River Crossing experiment: some instances where having 6 or more actors using a boat with a capacity of 3, where **mathematically impossible** to solve.
 3.  **Different Evaluations = Different Results**
 <br>The most compelling counterargument: when Anthropic changed how they evaluated the models, performance dramatically improved.
 <br>Instead of asking for exhaustive step-by-step solutions, they asked models to generate algorithmic approaches. Suddenly, models achieved high accuracy on Tower of Hanoi problems that Apple had marked as complete failures—using 12 times less computational capacity.
