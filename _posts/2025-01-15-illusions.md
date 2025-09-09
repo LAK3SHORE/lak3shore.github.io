@@ -19,7 +19,7 @@ These became known as **Large Reasonning Models (LRMs)**—AI models designed to
 This rapid progress hit a major roadblock when Apple—who had been harshly criticized for their weak efforts in the AI research—published a paper in June 2025 with a controversial and provocative title: [*"The Illusion of Thinking"*](https://machinelearning.apple.com/research/illusion-of-thinking). This paper questioned the very foundation of LRMs stating that:
 > despite their sophisticated self-reflection mechanisms learned through reinforcement learning, these models fail to develop generalizable problem-solving capabilities for planning tasks, with performance collapsing to zero beyond a certain complexity.
 
-The argument suggested that despite all the sophisticated self-reflection mechanisms these models learned, they fundamentally fail to develop real problem-solving capabilities for planning tasks. The paper started an uncomfortable discussion and unveiled various viewpoints over Apple's statement, even making Anthropic publish a critical response only a few days after in their paper [*The illusion of the illusion of thinking*](https://arxiv.org/abs/2506.09250v1).
+The argument started an uncomfortable discussion and unveiled various viewpoints over Apple's statement, even making Anthropic publish a critical response only days after in their own paper [*The illusion of the illusion of thinking*](https://arxiv.org/abs/2506.09250v1).
 
 ## The Illusion
 
