@@ -161,7 +161,7 @@ a:hover{text-decoration:underline; color: var(--cyan-dim)}
 }
 
 .post-list li:hover{
-  border-color: var(--cyan);
+  border-color: var(--amber);
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(0, 170, 221, 0.1);
 }
@@ -169,10 +169,9 @@ a:hover{text-decoration:underline; color: var(--cyan-dim)}
 .post-list li:hover:before{
   opacity: 1;
 }
-
-.post-list li:nth-child(3n+1):hover { border-color: var(--cyan); }
-.post-list li:nth-child(3n+2):hover { border-color: var(--violet); }
-.post-list li:nth-child(3n+3):hover { border-color: var(--amber); }
+border-color: var(--amber);
+  box-shadow: 0 8px 25px rgba(221, 170, 0, 0.12);
+}
 
 .post h1{
   margin:0 0 8px;
