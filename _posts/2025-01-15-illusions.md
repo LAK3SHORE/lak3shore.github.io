@@ -5,7 +5,7 @@ description: on AI reasoning capabilities
 date: 2025-09-09
 ---
 
-> *If there is a severe deficit of laguage,* \
+> *If there is a severe deficit of language,* \
 > *there will be severe deficit of thought.* \
 > **Noam Chomsky**
 
@@ -14,7 +14,7 @@ This opened the doors for the rest of AI companies and by 2025 everyone was look
 -  **DeepSeek-R1** (January 2025) showed everyone how it could build reasoning capabilities using just [reinforcement learning](https://www.geeksforgeeks.org/machine-learning/what-is-reinforcement-learning/)
 -  **Anthropic's Claude 3.7 Sonnet** (February 2025) introduced the first hybrid reasoning architecture, allowing users to choose between the classic or reasoning model
 
-These became known as **Large Reasonning Modells (LRMs)**—AI models designed to show their step-by-step thinking process before returning a quick answer.
+These became known as **Large Reasonning Models (LRMs)**—AI models designed to show their step-by-step thinking process before returning a quick answer.
 
 This rapid progress hit a major roadblock when Apple—who had been harshly criticized for their weak efforts in the AI research—published a paper in June 2025 with a controversial and provocative title: [*"The Illusion of Thinking"*](https://machinelearning.apple.com/research/illusion-of-thinking). This paper questioned the very foundation of LRMs stating that:
 > despite their sophisticated self-reflection mechanisms learned through reinforcement learning, these models fail to develop generalizable problem-solving capabilities for planning tasks, with performance collapsing to zero beyond a certain complexity.
