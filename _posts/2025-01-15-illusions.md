@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "short-essay on illusions"
-description: brief and personal review over Apple's paper
+description: on AI reasoning capabilities
 date: 2025-09-09
 ---
 
