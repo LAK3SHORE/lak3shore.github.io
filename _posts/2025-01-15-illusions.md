@@ -5,8 +5,6 @@ description: on AI reasoning capabilities
 date: 2025-09-09
 ---
 
-# Short-essay on Illusions
-
 > *If there is a severe deficit of laguage,* \
 > *there will be severe deficit of thought.* \
 > **Noam Chomsky**
