@@ -271,3 +271,31 @@ ul li:hover{
     margin-left: 8px;
   }
 }
+
+
+/* MathJax styling for dark theme */
+.MathJax {
+  color: var(--fg) !important;
+}
+
+mjx-container[jax="CHTML"] {
+  color: var(--fg) !important;
+}
+
+mjx-container[jax="CHTML"][display="true"] {
+  margin: 1em 0 !important;
+  text-align: center;
+}
+
+/* Math expressions in posts */
+.post-body mjx-container {
+  color: var(--cyan) !important;
+}
+
+.post-body mjx-container[display="true"] {
+  background: rgba(0, 170, 221, 0.05);
+  padding: 15px;
+  border-radius: 8px;
+  border-left: 3px solid var(--cyan);
+  margin: 20px 0;
+}
