@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "A very gentle and naive introduction to Natural Language Processing"
-description: turning words into numbers—from bag of words to embeddings and beyond
+description: turning words into numbers
 date: 2025-09-25
 tags: [nlp, machine-learning, embeddings, data-science]
 ---
@@ -16,7 +16,7 @@ Natural Language Processing (NLP) is a field of linguistics and AI that gives ma
 
 In an extremely naive definition, **NLP turns words into numbers**—vectors, tensors, graphs, or trees—so machines can analyze sentiment, translate languages, or even generate text.
 
-Most NLP tasks use **supervised learning**, where models learn from labeled data. A simple way of breaking this out:
+Most NLP tasks use [**supervised learning**](https://www.geeksforgeeks.org/machine-learning/supervised-machine-learning/), where models learn from labeled data. A simple way of breaking this out:
 
 - **Observations (x)**: sentences or documents—input
 - **Targets (y)**: labels, e.g., "positive" for sentiment
@@ -28,20 +28,20 @@ Most NLP tasks use **supervised learning**, where models learn from labeled data
 
 Before deep diving in, these are a few ML essentials for better understanding what's coming next.
 
-**Machine Learning (ML)** allows computers spot patterns in data without explicit programming. In NLP, ML is fundamental for building models like decision trees or neural networks parting from large datasets (**corpora** for NLP purposes).
+[**Machine Learning (ML)**](https://www.sciencedirect.com/topics/computer-science/machine-learning) allows computers spot patterns in data without explicit programming. In NLP, ML is fundamental for building models like decision trees or neural networks parting from large datasets (**corpora** for NLP purposes).
 
 Traditionally, text tasks like classification—spam vs. not spam—had two main steps:
 
 1. **Feature Extraction**: Turning documents into vectors
 2. **Classification**: Apply algorithms like SVM or k-NN
 
-Today, deep learning often combines these and allows us to build end-to-end neural models. Though, classical methods still shine for their simplicity.
+Today, [deep learning](https://www.nvidia.com/en-us/glossary/deep-learning/) often combines these and allows us to build end-to-end neural models. Though, classical methods still shine for their simplicity.
 
 Some key ML algorithms for text:
 
-- **k-Nearest Neighbors (k-NN)**: Labels based on the majority of k closest "neighbors" in a vector space
-- **Support Vector Machines (SVM)**: Finds a hyperplane separating classes with max margin, high-dimensional data
-- **Naive Bayes**: Probabilistic method, uses conditional probabilities
+- [**k-Nearest Neighbors (k-NN)**](https://www.datacamp.com/tutorial/k-nearest-neighbor-classification-scikit-learn): Labels based on the majority of k closest "neighbors" in a vector space
+- [**Support Vector Machines (SVM)**](https://www.datacamp.com/es/tutorial/svm-classification-scikit-learn-python): Finds a hyperplane separating classes with max margin, high-dimensional data
+- [**Naive Bayes**](https://www.geeksforgeeks.org/machine-learning/naive-bayes-classifiers/): Probabilistic method, uses conditional probabilities
 
 Modern NLP learns on neural nets, but these are some basic foundations.
 
@@ -93,7 +93,7 @@ TF-IDF is a small change that makes BoW much more powerful.
 BoW has some evident flaws:
 
 - Treats synonyms as separate
-- Can't handle polysemy
+- Can't handle [polysemy](https://dictionary.cambridge.org/us/dictionary/english/polysemy)
 - Vectors are sparse and high-dimensional, making learning tough
 
 To patch these weaknesses, we can add some denser layers:
@@ -119,7 +119,7 @@ This leads us to the amazing property of being able to do arithmetic with words.
 
 Embeddings capture not just similarity but also **relationships** between words.
 
-But how are they created? Models like **Word2Vec** use a simple neural network to learn these embeddings. The network is trained to predict a word given its surroundings—or vice versa. By doing this over a huge amount of collected data, it learns these semantic vector representations.
+But how are they created? Models like [**Word2Vec**](https://www.tensorflow.org/text/tutorials/word2vec) use a simple neural network to learn these embeddings. The network is trained to predict a word given its surroundings—or vice versa. By doing this over a huge amount of collected data, it learns these semantic vector representations.
 
 ## NLP in a Nutshell
 
@@ -128,4 +128,4 @@ But how are they created? Models like **Word2Vec** use a simple neural network t
 - Word Embeddings are the leap to dense vectors that capture meaning and relationships among words
 - Some advanced Neural Model Architectures—like RNN's or Transformers—use embeddings to understand language with unprecedented context and nuance
 
-Despite advances in modern Language Models (LMs), many fundamental challenges remain: understanding ambiguity, cultural context, sarcasm, humor, and so on. LMs address these challenges by training massively on diverse data sets, but they often still fall short of human understanding in many complex scenarios.
+Despite advances in modern [Language Models (LMs)](https://builtin.com/data-science/beginners-guide-language-models), many fundamental challenges remain: understanding ambiguity, cultural context, sarcasm, humor, and so on. LMs address these challenges by training massively on diverse data sets, but they often still fall short of human understanding in many complex scenarios.
