@@ -3,7 +3,6 @@ layout: post
 title: "A very gentle and naive introduction to Natural Language Processing"
 description: turning words into numbers
 date: 2025-09-25
-tags: [nlp, machine-learning, embeddings, data-science]
 ---
 
 At its very heart, computers can only understand numbers. This triggers a main challenge: finding a way to communicate the messy and nuanced human language to a more precise, numerical interpretation.
