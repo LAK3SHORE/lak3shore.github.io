@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "A very gentle and naive introduction to Natural Language Processing"
-description: turning words into numbers
+# description: turning words into numbers
 date: 2025-09-25
 ---
 
