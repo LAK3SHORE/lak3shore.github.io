@@ -1,8 +1,8 @@
 # Edit this file to update the projects section on the home page.
 # Remove the `url` field (or leave it empty) for projects without a public link.
 
-- name: Depression Classification
-  tag: IEEE WIP
+- name: An Evaluation of Motor Activity Time-Segmentation Approaches for Depression Classification Using Machine Learning
+  tag: Discover Artificial Intelligence - Springer Nature
   desc: Actigraphy feature extraction for depression detection using temporal segmentation approaches.
   url: ""
 
