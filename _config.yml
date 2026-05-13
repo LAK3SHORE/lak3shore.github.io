@@ -1,21 +1,14 @@
-title: about machines, consoles & numbers
+title: lak3shore
 description: writings, ideas & cool stuff i care about
-baseurl: ""        
+baseurl: ""
 url: "https://LAK3SHORE.github.io"
-theme: null        
+theme: null
 markdown: kramdown
 permalink: /:categories/:title/
 timezone: Etc/UTC
 
-# Navigation (edit labels/links as you like)
-nav:
-  - { label: "home",     url: "/" }
-  - { label: "about",    url: "/about/" }
-  - { label: "projects", url: "/projects/" }
-  - { label: "reading list",  url: "/reading/" }
-
-# Socials (optional)
 social:
   github:  LAK3SHORE
   twitter: crisdotipynb
+  linkedin: ""          # add your LinkedIn handle here
   email: essal.cristobal@gmail.com

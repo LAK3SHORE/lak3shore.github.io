@@ -1,0 +1,22 @@
+# Edit this file to update the projects section on the home page.
+# Remove the `url` field (or leave it empty) for projects without a public link.
+
+- name: Depression Classification
+  tag: IEEE WIP
+  desc: Actigraphy feature extraction for depression detection using temporal segmentation approaches.
+  url: ""
+
+- name: Collection Score
+  tag: LightGBM + Mistral AI
+  desc: 91.3% accuracy debt recovery predictor — projected 40% productivity gain for collection teams.
+  url: https://github.com/LAK3SHORE/Collection-Score
+
+- name: Climate Change Forecasting
+  tag: ARIMA / NASA GISTEMP
+  desc: Global temperature anomaly projections through 2030, projecting 1.13°C sustained anomalies.
+  url: https://github.com/LAK3SHORE/NASA-GISTEMP-Time-Series-Forecast
+
+- name: Cardiac Arrest Predictor
+  tag: K-means / Mean-Shift
+  desc: Unsupervised heart attack risk pattern identification using clustering methods.
+  url: https://github.com/LAK3SHORE/Cardiac-Arrest-Predictor-

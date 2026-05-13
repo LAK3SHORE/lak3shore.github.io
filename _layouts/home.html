@@ -1,24 +1,166 @@
 ---
 layout: default
 ---
-<section class="hero-container">
-  <div class="hero-text">
-    <h1>{{ site.title }}</h1>
-    <p class="byline muted small">by cris. ☕️</p>
-    <p class="muted">{{ site.description }}</p>
-</section>
+<div class="layout">
 
-<section>
-  <h2>posts</h2>
-  <ul class="post-list">
-    {% assign posts_sorted = site.posts | sort: "date" | reverse %}
-    {% for post in posts_sorted limit:6 %}
-      <li>
-        <a href="{{ post.url | relative_url }}">{{ post.title }}</a>
-        <span class="muted date">{{ post.date | date: "%B %d, %Y" }}</span>
-        {% if post.description %}<div class="muted small">{{ post.description }}</div>{% endif %}
-      </li>
-    {% endfor %}
-  </ul>
-  <p><a href="/archive/">all writings →</a></p>
-</section>
+  <!-- ── SIDEBAR ── -->
+  <aside class="sidebar">
+    <div>
+      <h1 class="name">lak3shore</h1>
+
+      <div class="rule" style="margin-top:20px"></div>
+
+      <div class="bio-wrap">
+        <div class="bio-bar"></div>
+        <p class="bio-text">21yo data science undergrad in a love-hate relationship with maths. deep learning, RL, gen &amp; agentic models.</p>
+      </div>
+
+      <a href="/about/" class="btn-more">more about me →</a>
+
+      <div class="rule"></div>
+
+      <div style="margin-top:20px">
+        <span class="s-label">CURRENTLY</span>
+        <p class="currently-item">▸ Jr. DS Intern @ FunctionizeAI</p>
+        <p class="currently-item">▸ Research @ CIMAT (exchange)</p>
+      </div>
+
+      <div class="rule" style="margin-top:20px"></div>
+
+      <div style="margin-top:20px">
+        <span class="s-label">NAVIGATE</span>
+        <ul class="nav-list">
+          <li><a href="#posts"><span class="sq"></span>posts</a></li>
+          <li><a href="#projects"><span class="sq"></span>projects</a></li>
+          <li><a href="#reading"><span class="sq"></span>reading</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="rule"></div>
+      <nav class="social-links">
+        {% if site.social.github %}
+        <a href="https://github.com/{{ site.social.github }}" target="_blank" rel="me noopener">
+          <span class="sq"></span>github ↗
+        </a>
+        {% endif %}
+        {% if site.social.linkedin %}
+        <a href="https://linkedin.com/in/{{ site.social.linkedin }}" target="_blank" rel="me noopener">
+          <span class="sq"></span>linkedin ↗
+        </a>
+        {% endif %}
+        {% if site.social.twitter %}
+        <a href="https://twitter.com/{{ site.social.twitter }}" target="_blank" rel="me noopener">
+          <span class="sq"></span>x ↗
+        </a>
+        {% endif %}
+      </nav>
+      <p class="copyright">© {{ site.time | date: "%Y" }} lak3shore</p>
+    </div>
+  </aside>
+
+  <!-- ── MAIN ── -->
+  <main class="main">
+
+    <!-- POSTS -->
+    <section id="posts">
+      <div class="section-header">
+        <span class="section-title">POSTS</span>
+        <div class="section-line"></div>
+        <div class="section-sq"></div>
+      </div>
+
+      {% assign posts_sorted = site.posts | sort: "date" | reverse %}
+      {% for post in posts_sorted limit:6 %}
+      <article class="post-entry">
+        <div class="post-meta">
+          <a href="{{ post.url | relative_url }}"><h2 class="post-title">{{ post.title }}</h2></a>
+          <span class="post-date">{{ post.date | date: "%b %Y" }}</span>
+        </div>
+        {% if post.description %}
+        <p class="post-sub">{{ post.description }}</p>
+        {% endif %}
+        <p class="post-blurb">{{ post.excerpt | strip_html | truncate: 220 }}</p>
+        <a class="post-link" href="{{ post.url | relative_url }}">read →</a>
+      </article>
+      {% endfor %}
+
+      {% if site.posts.size > 6 %}
+      <p style="margin-top:12px">
+        <a href="/archive/" class="post-link">all posts →</a>
+      </p>
+      {% endif %}
+    </section>
+
+    <div class="content-rule"></div>
+
+    <!-- SELECTED PROJECTS -->
+    <section id="projects" style="margin-top:44px">
+      <div class="section-header">
+        <span class="section-title">SELECTED PROJECTS</span>
+        <div class="section-line"></div>
+        <div class="section-sq"></div>
+      </div>
+
+      {% for project in site.data.projects %}
+      <div class="project-entry">
+        <div class="project-bullet"></div>
+        <div>
+          {% if project.url %}
+          <a href="{{ project.url }}" target="_blank" rel="noopener">
+            <p class="project-name">{{ project.name }}</p>
+          </a>
+          {% else %}
+          <p class="project-name">{{ project.name }}</p>
+          {% endif %}
+          <p class="project-tag">{{ project.tag }}</p>
+          <p class="project-desc">{{ project.desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <div class="content-rule" style="margin-top:44px"></div>
+
+    <!-- READING -->
+    <section id="reading" style="margin-top:44px">
+      <div class="section-header">
+        <span class="section-title">READING</span>
+        <div class="section-line"></div>
+        <div class="section-sq"></div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:48px">
+        <div class="reading-group">
+          <p class="reading-label">PAPERS</p>
+          {% for item in site.data.reading.papers %}
+          <div class="reading-item">
+            <span class="reading-sq"></span>
+            {% if item.url %}
+            <a href="{{ item.url }}" target="_blank" rel="noopener" style="color:var(--dim)">
+              {{ item.title }}{% if item.fav %} ★{% endif %}
+            </a>
+            {% else %}
+            {{ item.title }}{% if item.fav %} ★{% endif %}
+            {% endif %}
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="reading-group">
+          <p class="reading-label">BOOKS</p>
+          {% for item in site.data.reading.books %}
+          <div class="reading-item">
+            <span class="reading-sq"></span>
+            {{ item.title }}{% if item.fav %} ★{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <p style="font-size:11px; color:var(--mute); margin-top:20px;">★ personal recommendations</p>
+    </section>
+
+  </main>
+</div>

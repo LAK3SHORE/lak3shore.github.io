@@ -1,0 +1,33 @@
+# Edit this file to update the reading section on the home page.
+# Set fav: true to add the ★ mark.
+
+papers:
+  - title: Attention is All You Need
+    fav: true
+    url: https://arxiv.org/abs/1706.03762
+  - title: A Few Useful Things to Know About ML
+    fav: false
+    url: https://homes.cs.washington.edu/~pedrod/papers/cacm12.pdf
+  - title: LLM Post-Training
+    fav: false
+    url: https://arxiv.org/abs/2502.21321
+  - title: LLMs Pass the Turing Test
+    fav: true
+    url: https://arxiv.org/abs/2503.23674
+  - title: Physics-informed Machine Learning
+    fav: true
+    url: https://www.nature.com/articles/s42254-021-00314-5
+
+books:
+  - title: Deep Learning — Goodfellow et al.
+    fav: false
+  - title: The 100-Page ML Book — Burkov
+    fav: true
+  - title: Stanford ML Notes — Andrew NG
+    fav: true
+  - title: Art of Doing Science — Hamming
+    fav: true
+  - title: Essential Math for AI — Nelson
+    fav: false
+  - title: The StatQuest Guide to ML — Strammer
+    fav: true

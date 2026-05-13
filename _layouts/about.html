@@ -1,0 +1,138 @@
+---
+layout: default
+---
+<div class="page-wrap">
+
+  <!-- left accent bar -->
+  <div class="accent-bar"></div>
+
+  <div class="content">
+
+    <!-- ── HEADER ── -->
+    <header class="cv-header">
+      <div class="name-block">
+        <h1 class="name">lak3shore</h1>
+        <a href="/" class="btn-home">← home</a>
+      </div>
+      <div class="dot-row">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+    </header>
+
+    <!-- ── BIO ── -->
+    <div class="bio-section">
+      <div class="photo-slot"><span>photo</span></div>
+      <div class="bio-body">
+        {{ content }}
+      </div>
+    </div>
+
+    <!-- ── CV GRID ── -->
+    <div class="cv-grid">
+
+      <!-- COL 1: TOOLS -->
+      <div class="cv-col">
+        <div class="section-header">
+          <span class="section-title">TOOLS</span>
+          <div class="section-line"></div>
+          <div class="section-sq"></div>
+        </div>
+
+        <div class="tool-group">
+          <p class="tool-cat">ML &amp; AI</p>
+          <div class="tool-tags">
+            <span class="tool-tag">pytorch</span>
+            <span class="tool-tag">scikit-learn</span>
+            <span class="tool-tag">opencv</span>
+            <span class="tool-tag">transformers</span>
+            <span class="tool-tag">MCP</span>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <p class="tool-cat">DATA</p>
+          <div class="tool-tags">
+            <span class="tool-tag">pandas</span>
+            <span class="tool-tag">numpy</span>
+            <span class="tool-tag">scipy</span>
+            <span class="tool-tag">matplotlib</span>
+            <span class="tool-tag">statsmodels</span>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <p class="tool-cat">INFRA</p>
+          <div class="tool-tags">
+            <span class="tool-tag">jupyter</span>
+            <span class="tool-tag">git</span>
+            <span class="tool-tag">docker</span>
+            <span class="tool-tag">aws</span>
+            <span class="tool-tag">firestore</span>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <p class="tool-cat">LANGUAGES</p>
+          <div class="tool-tags">
+            <span class="tool-tag">python</span>
+            <span class="tool-tag">R</span>
+            <span class="tool-tag">SQL</span>
+            <span class="tool-tag">bash</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- COL 2: EXPERIENCE + EDUCATION -->
+      <div class="cv-col">
+        <div class="section-header">
+          <span class="section-title">EXPERIENCE</span>
+          <div class="section-line"></div>
+          <div class="section-sq"></div>
+        </div>
+
+        <div class="timeline-entry">
+          <div class="entry-header">
+            <div class="entry-sq"></div>
+            <span class="entry-role">Jr. Data Science Intern</span>
+          </div>
+          <p class="entry-where">FunctionizeAI</p>
+          <p class="entry-when">2025 – present · remote</p>
+        </div>
+
+        <div class="timeline-entry">
+          <div class="entry-header">
+            <div class="entry-sq"></div>
+            <span class="entry-role">Undergrad Research</span>
+          </div>
+          <p class="entry-where">CIMAT</p>
+          <p class="entry-when">2025 · exchange program</p>
+        </div>
+
+        <div class="rule"></div>
+
+        <div class="section-header">
+          <span class="section-title">EDUCATION</span>
+          <div class="section-line"></div>
+          <div class="section-sq"></div>
+        </div>
+
+        <div class="timeline-entry">
+          <div class="entry-header">
+            <div class="entry-sq edu"></div>
+            <span class="entry-role">Data Science B.Sc.</span>
+          </div>
+          <p class="entry-where">Tecnológico de Monterrey</p>
+          <p class="entry-when">2022 – present</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -3,17 +3,7 @@
   <head>
     {% include head.html %}
   </head>
-  <body class="site">
-    <header class="site-header">
-      {% include header.html %}
-    </header>
-
-    <main class="site-main">
-      {{ content }}
-    </main>
-
-    <footer class="site-footer">
-      <small>© {{ site.time | date: "%Y" }} {{ site.title }}</small>
-    </footer>
+  <body>
+    {{ content }}
   </body>
 </html>

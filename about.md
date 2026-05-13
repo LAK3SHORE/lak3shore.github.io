@@ -1,32 +1,18 @@
 ---
-layout: default
+layout: about
 title: about
 permalink: /about/
 ---
 
-# about
-
 21yo data science undergrad in a love-hate relationship with maths.
-mainly interested into deep and reinforcement learning, focusing on gen and agentic models.
+mainly interested in deep and reinforcement learning, focusing on generative and agentic models.
 
-currently **Jr. Data Science Intern @ FunctionizeAI** (Remote)\
-**Undergrad Research in Exchange Program @ CIMAT** 
+currently **Jr. Data Science Intern @ FunctionizeAI** (Remote) and **Undergrad Research in Exchange Program @ CIMAT**.
 
-## what i work with
-**machine learning & ai**\
-pytorch, scikit-learn, opencv, transformers, MCP's
+when not fighting python indexes i'm probably listening to music — check my playlists [here](https://music.apple.com/profile/alexturnerstan) ☕️
 
-**data & analysis**\
-pandas, numpy, scipy, matplotlib, seaborn, statsmodels
-
-**tools & platforms**\
-jupyter, git, docker, aws, google firestore
-
-**languages**\
-python, R, SQL, bash
-
----
-when not fighting python indexes i'm probably listening to music, you can check my playlists on [here](https://music.apple.com/profile/alexturnerstan) ☕️
-
-
-
+<div class="field-tags">
+  <span class="field-tag">data science</span>
+  <span class="field-tag">machine learning</span>
+  <span class="field-tag">AI research</span>
+</div>
