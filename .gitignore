@@ -1,0 +1,25 @@
+# Claude Code context — never commit
+CLAUDE.md
+
+# Jekyll build output
+_site/
+.sass-cache/
+.jekyll-cache/
+.jekyll-metadata
+
+# Dependency files (not needed for GitHub Pages)
+Gemfile.lock
+vendor/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Env / secrets
+.env
