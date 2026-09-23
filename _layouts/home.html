@@ -43,6 +43,11 @@ layout: default
           <span class="sq"></span>github
         </a>
         {% endif %}
+        {% if site.social.scholar and site.social.scholar != "" %}
+        <a href="https://scholar.google.com/citations?user={{ site.social.scholar }}" target="_blank" rel="me noopener">
+          <span class="sq"></span>scholar
+        </a>
+        {% endif %}
         {% if site.social.linkedin %}
         <a href="https://linkedin.com/in/{{ site.social.linkedin }}" target="_blank" rel="me noopener">
           <span class="sq"></span>linkedin
@@ -102,6 +107,9 @@ layout: default
       <div class="section-header">
         <span class="section-title">research</span>
         <div class="section-line"></div>
+        {% if site.social.scholar and site.social.scholar != "" %}
+        <a class="section-link" href="https://scholar.google.com/citations?user={{ site.social.scholar }}" target="_blank" rel="noopener">google scholar</a>
+        {% endif %}
       </div>
 
       {% for item in site.data.research %}
