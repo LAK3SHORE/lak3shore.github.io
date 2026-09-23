@@ -1,5 +1,5 @@
 title: lak3shore
-description: writings, ideas & cool stuff i care about
+description: ai/ml researcher — notes on representation learning, code intelligence and things i build
 baseurl: ""
 url: "https://LAK3SHORE.github.io"
 theme: null
@@ -10,5 +10,5 @@ timezone: Etc/UTC
 social:
   github:  LAK3SHORE
   twitter: crisdotipynb
-  linkedin: ""          # add your LinkedIn handle here
-  email: essal.cristobal@gmail.com
+  linkedin: cestradasal
+  email: cristobal.estrada@proton.me

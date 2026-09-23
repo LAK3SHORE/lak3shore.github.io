@@ -19,6 +19,8 @@ papers:
     url: https://www.nature.com/articles/s42254-021-00314-5
 
 books:
+  - title: AI in 100 Images — Bamania
+    fav: false
   - title: Deep Learning — Goodfellow et al.
     fav: false
   - title: The 100-Page ML Book — Burkov

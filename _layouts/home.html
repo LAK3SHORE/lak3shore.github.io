@@ -8,27 +8,27 @@ layout: default
     <div>
       <h1 class="name">cris</h1>
 
-      <div class="rule" style="margin-top:20px"></div>
-
       <div class="bio-wrap">
         <div class="bio-bar"></div>
-        <p class="bio-text">21yo • MX<br>ds, ml, ai</p>
+        <p class="bio-text">ai/ml researcher<br>ds &amp; maths · mx</p>
       </div>
-      <a href="/about/" class="btn-more">more about me →</a>
+      <a href="/about/" class="btn-more">more about me</a>
 
-      <div class="rule"></div>
+      <div class="rule" style="margin-top:24px"></div>
 
-      <div style="margin-top:20px">
-        <span class="s-label">CURRENTLY</span>
-        <p class="currently-item">▸ Validation Engineering Intern - ML/AI Tools @ Solidigm</p>
+      <div style="margin-top:22px">
+        <span class="s-label">currently</span>
+        <p class="currently-item">ph.d. student in computer science<br><span class="currently-where">tecnológico de monterrey</span></p>
+        <p class="currently-item" style="margin-top:12px">code retrieval under obfuscation<br><span class="currently-where">structure-aware dual-tower retrieval</span></p>
       </div>
 
-      <div class="rule" style="margin-top:20px"></div>
+      <div class="rule" style="margin-top:24px"></div>
 
-      <div style="margin-top:20px">
-        <span class="s-label">NAVIGATE</span>
+      <div style="margin-top:22px">
+        <span class="s-label">navigate</span>
         <ul class="nav-list">
           <li><a href="#posts"><span class="sq"></span>posts</a></li>
+          <li><a href="#research"><span class="sq"></span>research</a></li>
           <li><a href="#projects"><span class="sq"></span>projects</a></li>
           <li><a href="#reading"><span class="sq"></span>reading</a></li>
         </ul>
@@ -40,17 +40,22 @@ layout: default
       <nav class="social-links">
         {% if site.social.github %}
         <a href="https://github.com/{{ site.social.github }}" target="_blank" rel="me noopener">
-          <span class="sq"></span>github ↗
+          <span class="sq"></span>github
         </a>
         {% endif %}
         {% if site.social.linkedin %}
         <a href="https://linkedin.com/in/{{ site.social.linkedin }}" target="_blank" rel="me noopener">
-          <span class="sq"></span>linkedin ↗
+          <span class="sq"></span>linkedin
         </a>
         {% endif %}
         {% if site.social.twitter %}
         <a href="https://twitter.com/{{ site.social.twitter }}" target="_blank" rel="me noopener">
-          <span class="sq"></span>x ↗
+          <span class="sq"></span>x
+        </a>
+        {% endif %}
+        {% if site.social.email %}
+        <a href="mailto:{{ site.social.email }}">
+          <span class="sq"></span>email
         </a>
         {% endif %}
       </nav>
@@ -64,9 +69,8 @@ layout: default
     <!-- POSTS -->
     <section id="posts">
       <div class="section-header">
-        <span class="section-title">POSTS</span>
+        <span class="section-title">posts</span>
         <div class="section-line"></div>
-        <div class="section-sq"></div>
       </div>
 
       {% assign posts_sorted = site.posts | sort: "date" | reverse %}
@@ -80,15 +84,39 @@ layout: default
         <p class="post-sub">{{ post.description }}</p>
         {% endif %}
         <p class="post-blurb">{{ post.excerpt | strip_html | truncate: 220 }}</p>
-        <a class="post-link" href="{{ post.url | relative_url }}">read →</a>
+        <a class="post-link" href="{{ post.url | relative_url }}">read the post</a>
       </article>
       {% endfor %}
 
       {% if site.posts.size > 6 %}
       <p style="margin-top:12px">
-        <a href="/archive/" class="post-link">all posts →</a>
+        <a href="/archive/" class="post-link">all posts</a>
       </p>
       {% endif %}
+    </section>
+
+    <div class="content-rule"></div>
+
+    <!-- RESEARCH -->
+    <section id="research" style="margin-top:44px">
+      <div class="section-header">
+        <span class="section-title">research</span>
+        <div class="section-line"></div>
+      </div>
+
+      {% for item in site.data.research %}
+      <div class="project-entry">
+        {% if item.url and item.url != "" %}
+        <a href="{{ item.url }}" target="_blank" rel="noopener">
+          <p class="project-name">{{ item.name }}</p>
+        </a>
+        {% else %}
+        <p class="project-name">{{ item.name }}</p>
+        {% endif %}
+        <p class="project-tag">{{ item.venue }}{% if item.when %} · {{ item.when }}{% endif %}</p>
+        <p class="project-desc">{{ item.desc }}</p>
+      </div>
+      {% endfor %}
     </section>
 
     <div class="content-rule"></div>
@@ -96,25 +124,21 @@ layout: default
     <!-- SELECTED PROJECTS -->
     <section id="projects" style="margin-top:44px">
       <div class="section-header">
-        <span class="section-title">SELECTED PROJECTS</span>
+        <span class="section-title">projects</span>
         <div class="section-line"></div>
-        <div class="section-sq"></div>
       </div>
 
       {% for project in site.data.projects %}
       <div class="project-entry">
-        <div class="project-bullet"></div>
-        <div>
-          {% if project.url %}
-          <a href="{{ project.url }}" target="_blank" rel="noopener">
-            <p class="project-name">{{ project.name }}</p>
-          </a>
-          {% else %}
+        {% if project.url and project.url != "" %}
+        <a href="{{ project.url }}" target="_blank" rel="noopener">
           <p class="project-name">{{ project.name }}</p>
-          {% endif %}
-          <p class="project-tag">{{ project.tag }}</p>
-          <p class="project-desc">{{ project.desc }}</p>
-        </div>
+        </a>
+        {% else %}
+        <p class="project-name">{{ project.name }}</p>
+        {% endif %}
+        <p class="project-tag">{{ project.tag }}</p>
+        <p class="project-desc">{{ project.desc }}</p>
       </div>
       {% endfor %}
     </section>
@@ -124,21 +148,17 @@ layout: default
     <!-- READING -->
     <section id="reading" style="margin-top:44px">
       <div class="section-header">
-        <span class="section-title">READING</span>
+        <span class="section-title">reading</span>
         <div class="section-line"></div>
-        <div class="section-sq"></div>
       </div>
 
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:48px">
+      <div class="reading-grid" style="display:grid; grid-template-columns:1fr 1fr; gap:48px">
         <div class="reading-group">
-          <p class="reading-label">PAPERS</p>
+          <p class="reading-label">papers</p>
           {% for item in site.data.reading.papers %}
           <div class="reading-item">
-            <span class="reading-sq"></span>
-            {% if item.url %}
-            <a href="{{ item.url }}" target="_blank" rel="noopener" style="color:var(--dim)">
-              {{ item.title }}{% if item.fav %} ★{% endif %}
-            </a>
+            {% if item.url and item.url != "" %}
+            <a href="{{ item.url }}" target="_blank" rel="noopener">{{ item.title }}</a>{% if item.fav %} ★{% endif %}
             {% else %}
             {{ item.title }}{% if item.fav %} ★{% endif %}
             {% endif %}
@@ -147,17 +167,16 @@ layout: default
         </div>
 
         <div class="reading-group">
-          <p class="reading-label">BOOKS</p>
+          <p class="reading-label">books</p>
           {% for item in site.data.reading.books %}
           <div class="reading-item">
-            <span class="reading-sq"></span>
             {{ item.title }}{% if item.fav %} ★{% endif %}
           </div>
           {% endfor %}
         </div>
       </div>
 
-      <p style="font-size:11px; color:var(--mute); margin-top:20px;">★ personal recommendations</p>
+      <p class="reading-note">★ personal recommendations</p>
     </section>
 
   </main>

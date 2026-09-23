@@ -8,14 +8,12 @@ layout: default
   <div class="content post-content">
 
     <header class="post-header">
-      <a href="/" class="btn-home">← home</a>
+      <a href="/" class="btn-home">back home</a>
       <div class="post-header-meta">
         <h1 class="post-header-title">{{ page.title }}</h1>
-        <span class="post-header-date">{{ page.date | date: "%B %d, %Y" }}</span>
+        <span class="post-header-date">{{ page.date | date: "%B %-d, %Y" }}</span>
       </div>
     </header>
-
-    <div class="post-divider"></div>
 
     <article class="post-body">
       {{ content }}
@@ -25,15 +23,15 @@ layout: default
     <div class="post-footer">
       <p class="post-tags-line">
         {% for tag in page.tags %}
-          <span class="post-tag">#{{ tag }}</span>
+          <span class="post-tag">{{ tag }}</span>
         {% endfor %}
       </p>
     </div>
     {% endif %}
 
     <div class="post-divider" style="margin-top:40px"></div>
-    <p style="margin-top:16px">
-      <a href="/" class="btn-home">← back to home</a>
+    <p style="padding:20px 48px 48px">
+      <a href="/" class="btn-home">back home</a>
     </p>
 
   </div>

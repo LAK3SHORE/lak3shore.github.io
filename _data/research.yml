@@ -1,0 +1,20 @@
+# Research & publications shown on the home page.
+# `venue` is the journal / conference / lab, `when` the period, `url` optional.
+
+- name: Structural Rescue for Code Retrieval Under Identifier Obfuscation
+  venue: Tecnológico de Monterrey
+  when: jan 2026 – present
+  desc: Frozen dual-tower contrastive alignment — a Qwen2.5-Coder text encoder against a T5 structural encoder over AST + data-flow graphs, trained with InfoNCE/MoCo so the gains come from structure rather than encoder adaptation. Stage 1 hits recall@1 = 0.977, and under identifier obfuscation the structural views pull retention from 47.9% back up to 74.6%.
+  url: ""
+
+- name: "Code Hallucinations in Small Language Models: Taxonomy, Scale Effects, and Self-Repair"
+  venue: CIMPS 2026 · Springer, Studies in Computational Intelligence
+  when: accepted 2026
+  desc: A deterministic AST + execution verifier and a 31-prompt taxonomy benchmark for Qwen2.5-Coder at 0.5B, 1.5B and 3B. An iterative self-repair loop buys up to 7 points, McNemar-significant for the 1.5B and 3B models.
+  url: https://cimps.org/
+
+- name: Motor Activity Time-Segmentation for Depression Classification
+  venue: Discover Artificial Intelligence · Springer Nature
+  when: published 2026
+  desc: Benchmarked full-day, 2-segment and 3-segment actigraphy feature strategies across several classifiers on the Depresjon dataset. KNN on 3-segment features reaches 83.0% F1.
+  url: https://link.springer.com/article/10.1007/s44163-026-01574-9
