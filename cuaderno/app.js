@@ -257,7 +257,7 @@ function reasons() {
 }
 function writeReason() {
   const x = draft('motivo', h('textarea', { className: 'p', ariaLabel: 'Motivo' })), id = newId();
-  open(`Motivo ${db.motivos.length + 1}`, form('Guardar', async () => { if (!x.value.trim()) return 'Algo habrá hecho. Escríbelo.'; const ok = await save('Motivo', add('motivos', { id, t: Date.now(), de: me, texto: x.value.trim() }), 'Quedó registrado'); if (ok) ls.set('d:motivo'); return ok; }, field('', x)));
+  open(`Motivo ${db.motivos.length + 1}`, form('Guardar', async () => { if (!x.value.trim()) return 'Escribe algo primero.'; const ok = await save('Motivo', add('motivos', { id, t: Date.now(), de: me, texto: x.value.trim() }), 'Guardado'); if (ok) ls.set('d:motivo'); return ok; }, field('', x)));
 }
 
 // ---- Daily post
