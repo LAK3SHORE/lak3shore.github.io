@@ -2,7 +2,7 @@
 const { ls, Fail } = Store;
 const $ = s => document.querySelector(s);
 const app = $('#app'), nav = $('#nav'), fab = $('#fab'), sheet = $('#sheet'), toastBox = $('#toast');
-let store, db, me = ls.get('me'), page = 'inicio', tab = 'deseos', photo = null, busy = false, asleep = false;
+let store, db, me = ls.get('me'), page = 'inicio', tab = 'deseos', photo = null, busy = false, asleep = false, postId = null, month = null, moodDay = null, blogTop = 0;
 const other = () => me === 'ella' ? 'el' : 'ella';
 const name = w => db.nombres[w];
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -14,13 +14,14 @@ function h(tag, props = {}, ...kids) {
     if (v == null || v === false) continue;
     if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else if (k === 'c') e.style.setProperty('--c', v);
+    else if (k === 'style') e.style.cssText += ';' + v;
     else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v);
   }
   e.append(...kids.flat(9).filter(k => k != null && k !== false)); return e;
 }
 const ICON = {
   mix: 'M2 5h4l8 10h4M2 15h4l2-2.500M12 7.500 14 5h4M15.500 2.500 18 5l-2.500 2.500M15.500 12.500 18 15l-2.500 2.500', plus: 'M10 4v12M4 10h12',
-  go: 'M7 13l6-6M8 7h5v5', x: 'M5 5l10 10M15 5 5 15', gear: 'M3 6h8M15 6h2M3 14h2M9 14h8M13 4v4M7 12v4',
+  go: 'M7 13l6-6M8 7h5v5', x: 'M5 5l10 10M15 5 5 15', back: 'M12 5l-5 5 5 5', next: 'M8 5l5 5-5 5', cal: 'M3 5h14v12H3zM3 9h14M7 3v4M13 3v4', gear: 'M3 6h8M15 6h2M3 14h2M9 14h8M13 4v4M7 12v4',
 };
 function icon(n) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path');
@@ -81,6 +82,25 @@ function del(what, run) {
   const b = h('button', { type: 'button', onclick: () => { if (b.dataset.on) return run(); b.dataset.on = 1; b.textContent = '¿Seguro? Toca otra vez'; setTimeout(() => { delete b.dataset.on; b.textContent = what; }, 3000); } }, what); return b;
 }
 
+// The "···" menu: a small list next to the button that opened it.
+let pop = null;
+const closePop = () => { pop?.remove(); pop = null; };
+document.addEventListener('pointerdown', e => { if (pop && !pop.contains(e.target) && !e.target.closest('.more')) closePop(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePop(); });
+function more(what, ...items) {
+  const dots = h('span', { className: 'dots', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'));
+  const b = h('button', { className: 'more', ariaLabel: `Opciones de ${what}`, onclick: () => {
+    const was = pop?.owner === b; closePop(); if (was) return;
+    pop = h('div', { className: 'pop' }, items.filter(Boolean)); pop.owner = b; document.body.append(pop);
+    const r = b.getBoundingClientRect(), up = r.bottom + pop.offsetHeight + 90 > innerHeight;
+    pop.style.left = Math.max(10, Math.min(innerWidth - pop.offsetWidth - 10, r.right - pop.offsetWidth)) + 'px';
+    pop.style.top = scrollY + (up ? r.top - pop.offsetHeight + 4 : r.bottom - 4) + 'px'; pop.firstChild.focus({ preventScroll: true });
+  } }, dots); return b;
+}
+const item = (t, run) => h('button', { type: 'button', onclick: () => { closePop(); run(); } }, t);
+const kill = (what, list, id, after) => del('Borrar', async () => { closePop(); if (await save('Borra ' + what, drop(list, id), 'Borrado')) after?.(); });
+const look = (path, alt) => open('Foto', img(path, { alt, className: 'big' }));
+
 // Photos are made smaller and lose their location data before they leave the phone.
 async function shrink(file) {
   const url = URL.createObjectURL(file);
@@ -92,39 +112,49 @@ async function shrink(file) {
     return await new Promise((ok, no) => c.toBlob(b => b ? ok(b) : no(new Error('blob')), 'image/jpeg', .84));
   } finally { URL.revokeObjectURL(url); }
 }
-function picker(label, many, hint) {
-  const files = [], thumbs = h('div', { className: 'thumbs' });
-  const input = h('input', { type: 'file', accept: 'image/*', multiple: many, onchange: async () => {
-    if (!many) { files.length = 0; thumbs.replaceChildren(); }
-    for (const f of [...input.files].slice(0, 12)) {
-      try { const b = await shrink(f); files.push({ blob: b }); thumbs.append(h('img', { src: URL.createObjectURL(b), alt: 'Foto elegida' })); } catch { toast('Una de las fotos no se pudo abrir'); }
-    } input.value = '';
-  } });
-  const el = h('div', { className: 'stack' }, field(label, input, hint), thumbs);
+function picker(many, hint) {
+  const files = [], thumbs = h('div', { className: 'thumbs' }), id = 'f' + newId(); let job = Promise.resolve();
+  const input = h('input', { type: 'file', accept: 'image/*', multiple: many, id, className: 'file', onchange: () => {
+    const picked = [...input.files].slice(0, 12); input.value = '';
+    job = job.then(async () => {
+      for (const f of picked) try { const blob = await shrink(f); if (!many) files.length = 0; files.push({ blob, src: URL.createObjectURL(blob) }); show(); } catch { toast('Una de las fotos no se pudo abrir'); }
+    });
+  } }), btn = h('label', { htmlFor: id, className: 'pick' });
+  function show() {
+    btn.replaceChildren(icon('plus'), many ? (files.length ? 'Agregar más' : 'Agregar fotos') : (files.length ? 'Cambiar foto' : 'Agregar foto'));
+    thumbs.hidden = !files.length;
+    thumbs.replaceChildren(...files.map((f, i) => h('span', {}, h('img', { src: f.src, alt: 'Foto elegida' }), h('button', { type: 'button', className: 'x', ariaLabel: 'Quitar esta foto', onclick: () => { files.splice(i, 1); show(); } }, icon('x')))));
+  }
+  const el = h('div', { className: 'stack', style: 'gap:8px' }, thumbs, h('div', {}, input, btn), hint && h('small', {}, hint)); show();
   // A photo that already went up is not sent again if a later step fails.
   el.send = async dir => { for (const f of files) f.path ??= await store.upload(`${dir}/${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`, f.blob); return files.map(f => f.path); };
-  el.count = () => files.length; return el;
+  el.ready = () => job; el.count = () => files.length; return el;
 }
 
-const PAGES = { inicio: ['Inicio', home], blog: ['Blog', blog], notitas: ['Notitas', notes], listas: ['Listas', lists], agenda: ['Agenda', agenda], motivos: ['Motivos', reasons], daily: ['Daily post', daily] };
-const WATCH = { blog: 'blog', notitas: 'notas', listas: 'listas', agenda: 'agenda', motivos: 'motivos' };
+const PAGES = { inicio: ['Inicio', home], blog: ['Blog', blog], notitas: ['Notitas', notes], listas: ['Listas', lists], agenda: ['Agenda', agenda], daily: ['Daily post', daily], post: ['Post', post], animo: ['Ánimo', moods] };
+const HOME = { daily: 'inicio', animo: 'inicio', post: 'blog' };   // the tab that each inner page belongs to
+const THEME = { blog: 'azul', agenda: 'azul', notitas: 'morado', listas: 'verde' };
+const WATCH = { blog: 'blog', notitas: 'notas', listas: 'listas', agenda: 'agenda' };
 const newest = k => Math.max(0, ...(db[k] || []).filter(x => x.de === other()).map(x => x.t));
 function draw() {
-  if (!db || !me) return;
+  if (!db || !me) return; closePop();
+  if (page === 'post' && !db.blog.some(x => x.id === postId)) page = 'blog';
+  const own = HOME[page] || page; document.documentElement.dataset.tema = THEME[own] || 'rosa';
+  $('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--page').trim());
   if (WATCH[page]) ls.set('seen:' + page, String(newest(WATCH[page])));
   app.replaceChildren(...PAGES[page][1]().flat(9).filter(Boolean));
   nav.hidden = false;
-  nav.replaceChildren(...['inicio', 'blog', 'notitas', 'listas', 'agenda', 'motivos'].map(p => {
+  nav.replaceChildren(...['inicio', 'blog', 'notitas', 'listas', 'agenda'].map(p => {
     const fresh = WATCH[p] && p !== page && newest(WATCH[p]) > Number(ls.get('seen:' + p) || 0);
-    return h('button', { 'aria-current': p === page ? 'page' : null, onclick: () => go(p) }, h('span', {}, PAGES[p][0]), fresh && h('i', { title: 'Hay algo nuevo', role: 'img', ariaLabel: 'Hay algo nuevo' }));
+    return h('button', { 'aria-current': p === own ? 'page' : null, onclick: () => go(p) }, h('span', {}, PAGES[p][0]), fresh && h('i', { title: 'Hay algo nuevo', role: 'img', ariaLabel: 'Hay algo nuevo' }));
   }));
-  const f = { blog: ['Nuevo post', writePost], notitas: ['Nueva notita', writeNote], listas: ['Agregar', writeWish], agenda: me === 'ella' && ['Agregar', () => writeTask()], motivos: me === 'ella' && ['Nuevo motivo', writeReason], daily: ['Nuevo daily post', writeDaily] }[page];
+  const f = { blog: ['Nuevo post', () => writePost()], notitas: ['Nueva notita', () => writeNote()], listas: ['Agregar', () => writeWish()], agenda: me === 'ella' && ['Agregar', () => writeTask()], animo: me === 'ella' && ['¿Cómo te sientes?', moodSheet], daily: ['Nuevo daily post', writeDaily] }[page];
   fab.replaceChildren(...(f ? [h('button', { className: 'pri', onclick: f[1] }, f[0])] : []));
 }
 function go(p) { page = p; draw(); scrollTo(0, 0); }
 const top_ = (title, slot, sub) => h('header', { className: 'top' }, h('div', {}, h('h1', {}, title), sub && h('p', { className: 'meta', style: 'margin-top:8px' }, sub)), stk(slot));
 const empty = (slot, text) => h('div', { className: 'empty' }, stk(slot), h('p', {}, text));
-const foot = (x, list, what) => h('div', { className: 'foot' }, h('span', { className: 'meta' }, `${name(x.de)}, ${x.dia ? nice(x.dia) : ago(x.t)}`), x.de === me && del('Borrar', () => save('Borra ' + what, drop(list, x.id), 'Borrado')));
+const back = (p, t) => h('button', { className: 'link', onclick: () => go(p) }, icon('back'), t);
 
 // ---- Inicio
 function home() {
@@ -135,22 +165,38 @@ function home() {
   return [
     h('header', { className: 'home' }, stk('titulo'), h('h1', {}, db.titulo)),
     h('section', { className: 'photos' + (left < 0 ? ' solo' : '') },
-      h('div', { className: 'card pola' }, pic, h('div', { className: 'row' }, h('button', { onclick: shuffle }, icon('mix'), 'Otra foto'), left < 0 && h('button', { onclick: addPhotos }, icon('plus'), 'Agregar'))),
+      h('div', { className: 'card pola' }, pic, h('div', { className: 'row' }, h('button', { onclick: shuffle }, icon('mix'), 'Otra foto'), h('button', { onclick: addPhotos, ariaLabel: 'Agregar fotos' }, icon('plus'), left < 0 && 'Agregar'))),
       left >= 0 && h('div', { className: 'next' }, left ? ['Nos vemos en', h('b', {}, String(left)), h('span', { className: 'hl' }, left === 1 ? 'día' : 'días'), h('p', { style: 'font-size:15px;margin-top:2px' }, nice(nx.fecha).replace(/ de \d{4}$/, ''))] : ['Por fin', h('p', { className: 'pen', style: 'font-size:44px;line-height:.9;margin-top:6px' }, '¡hoy nos vemos!')]),
-      stk('principal')),
-    h('button', { className: 'card mood', onclick: moodSheet }, mood && img('stickers/' + (db.animos.find(a => a.t === mood.texto) || {}).s, { className: 'stk' }),
+      h('button', { className: 'shark', onclick: tank }, stk('principal'), h('span', {}, 'tiburones'))),
+    h('button', { className: 'card daily', onclick: () => go('daily') }, dp?.foto ? img(dp.foto, { className: 'cap' }) : h('span', { className: 'cap' }, stk('daily')), h('span', {}, h('b', {}, 'Daily post'), h('span', { className: 'pen clip', style: 'font-size:24px;-webkit-line-clamp:2' }, dp ? dp.texto || dp.sitio || 'Una captura' : 'Todavía no hay ninguno.'), dp && h('small', {}, `${name(dp.de)}, ${ago(dp.t)}`)), icon('go')),
+    h('div', { className: 'card mood' }, h('button', { onclick: () => me === 'ella' ? moodSheet() : calendar() }, mood && face(mood.texto),
       h('span', {}, h('span', { className: 'meta' }, me === 'ella' ? (mood ? `Te sientes, ${ago(mood.t)}` : 'Tu estado de ánimo') : `${name('ella')} se siente` + (mood ? `, ${ago(mood.t)}` : '')), h('span', { className: 'pen', style: 'display:block' }, mood ? mood.texto : me === 'ella' ? '¿Cómo te sientes?' : 'Todavía no lo dice'))),
+      h('button', { className: 'x', ariaLabel: 'Ver el calendario', onclick: calendar }, icon('cal'))),
     upcoming(),
     h('section', { className: 'card count' }, db.contadores.map(c => h('button', { onclick: () => counter(c.id) }, h('b', { className: 'hl', c: `var(--${c.c})` }, count(c)), c.texto))),
-    h('button', { className: 'note', onclick: () => go('notitas') }, h('span', {}, h('span', { className: 'pen clip' }, note ? note.texto : 'Todavía no hay notitas.'), h('small', {}, note ? `${name(note.de)}, ${ago(note.t)}` : 'Escribir una')), stk('nota')),
-    h('button', { className: 'daily', onclick: () => go('daily') }, h('span', {}, h('b', {}, 'Daily post'), h('small', { className: 'clip', style: '-webkit-line-clamp:1' }, dp ? dp.texto || dp.sitio : 'Todavía no hay ninguno.')), icon('go')),
-    h('div', { className: 'row', style: 'margin-top:6px;justify-content:space-between' }, h('button', { onclick: nextVisit }, nx.fecha && left >= 0 ? 'Cambiar próxima fecha' : 'Poner próxima fecha'), h('button', { onclick: settings }, icon('gear'), 'Ajustes')),
+    h('button', { className: 'note', onclick: () => go('notitas') }, h('span', {}, h('span', { className: 'pen clip' }, note ? note.texto || 'Te dejaron una foto.' : 'Todavía no hay notitas.'), h('small', {}, note ? `${name(note.de)}, ${ago(note.t)}` : 'Escribir una')), stk('nota')),
+    h('div', { className: 'row', style: 'margin-top:6px;justify-content:space-between' }, h('button', { onclick: nextVisit }, nx.fecha && left >= 0 ? 'Cambiar próxima fecha' : 'Poner próxima fecha'), me === 'el' && h('button', { onclick: settings }, icon('gear'), 'Ajustes')),
   ];
 }
+function tank() { open('tiburones', h('p', { style: 'margin-bottom:8px' }, 'Pronto el tanque va a vivir aquí adentro. Mientras tanto, los tiburones siguen a salvo en el de siempre.')); }
+const face = t => { const a = db.animos.find(x => x.t === t); return a && img('stickers/' + a.s, { className: 'stk' }); };
 function moodSheet() {
-  const hist = h('div', { className: 'hist' }, db.animo.slice(0, 30).map(m => h('div', {}, h('span', { className: 'pen', style: 'font-size:22px' }, m.texto), h('span', { className: 'meta' }, ago(m.t)))));
-  if (me !== 'ella') return open(`Cómo se siente ${name('ella')}`, db.animo.length ? hist : h('p', {}, 'Todavía no hay nada.'));
-  open('¿Cómo te sientes?', h('div', { className: 'moods' }, db.animos.map(a => h('button', { onclick: async () => { if (await save('Estado de ánimo', add('animo', { id: newId(), t: Date.now(), de: me, texto: a.t }), 'Anotado')) sheet.close(); } }, img('stickers/' + a.s, { className: 'stk' }), a.t))), db.animo.length > 0 && [h('h3', { style: 'margin:22px 0 0' }, 'Antes'), hist]);
+  open('¿Cómo te sientes?', h('div', { className: 'moods' }, db.animos.map(a => h('button', { onclick: async () => { moodDay = day(); month = day().slice(0, 7); if (await save('Estado de ánimo', add('animo', { id: newId(), t: Date.now(), de: me, texto: a.t }), 'Anotado')) sheet.close(); } }, img('stickers/' + a.s, { className: 'stk' }), a.t))));
+}
+function calendar() { const m = db.animo[0]; moodDay = m ? day(new Date(m.t)) : day(); month = moodDay.slice(0, 7); go('animo'); }
+function moods() {
+  month ??= day().slice(0, 7); moodDay ??= day();
+  const by = {}; for (const m of db.animo) (by[day(new Date(m.t))] ??= []).push(m);   // newest first, so [0] is the day's last mood
+  const [y, mo] = month.split('-').map(Number), n = new Date(y, mo, 0).getDate(), first = (new Date(y, mo - 1, 1).getDay() + 6) % 7;
+  const step = k => { const d = new Date(y, mo - 1 + k, 1); month = day(d).slice(0, 7); draw(); }, oldest = Object.keys(by).sort()[0]?.slice(0, 7) || month;
+  const title = new Date(y, mo - 1, 1).toLocaleDateString('es-MX', { month: 'long' }) + (y === new Date().getFullYear() ? '' : ` ${y}`);
+  const cells = Array.from({ length: n }, (_, i) => { const d = `${month}-${String(i + 1).padStart(2, '0')}`, x = by[d];
+    return h('button', { className: d === day() ? 'now' : '', disabled: !x, 'aria-pressed': String(d === moodDay), ariaLabel: `${i + 1}, ${x ? x[0].texto : 'sin registro'}`, onclick: () => { moodDay = d; draw(); } }, h('span', {}, String(i + 1)), x ? face(x[0].texto) : null); });
+  const list = by[moodDay] || [], label = new Date(num(moodDay) * 864e5).toLocaleDateString('es-MX', { timeZone: 'UTC', weekday: 'long', day: 'numeric' });
+  return [back('inicio', 'Inicio'), h('h1', { style: 'margin:6px 0 14px' }, me === 'ella' ? 'Cómo te sientes' : `Cómo se siente ${name('ella')}`),
+    h('section', { className: 'card cal' }, h('div', { className: 'calh' }, h('button', { className: 'x', ariaLabel: 'Mes anterior', style: month > oldest ? '' : 'visibility:hidden', onclick: () => step(-1) }, icon('back')), h('h2', {}, title), h('button', { className: 'x', ariaLabel: 'Mes siguiente', style: month < day().slice(0, 7) ? '' : 'visibility:hidden', onclick: () => step(1) }, icon('next'))),
+      h('div', { className: 'week', 'aria-hidden': 'true' }, ['lu', 'ma', 'mi', 'ju', 'vi', 'sá', 'do'].map(d => h('span', {}, d))), h('div', { className: 'days' }, Array.from({ length: first }, () => h('span')), cells)),
+    moodDay.startsWith(month) && list.length ? h('section', { className: 'card daylog' }, h('h3', {}, label[0].toUpperCase() + label.slice(1)), list.map(m => h('div', {}, face(m.texto), h('span', { className: 'pen' }, m.texto), h('span', { className: 'meta' }, new Date(m.t).toLocaleTimeString('es-MX', { hour: 'numeric', minute: '2-digit' })), me === 'ella' && more(m.texto, kill('un ánimo', 'animo', m.id))))) : db.animo.length ? null : h('p', { className: 'empty' }, 'Todavía no hay nada.')];
 }
 function counter(id) {
   const c = db.contadores.find(x => x.id === id), d = h('input', { type: 'date', max: day(), value: day() });
@@ -165,42 +211,70 @@ function nextVisit() {
     n.ver && n.fecha && h('div', { className: 'stack', style: 'margin-top:12px' }, h('button', { className: 'sec', style: 'text-align:center', onclick: async () => { if (await save('Próxima vez', x => { x.proxima.ver = false; }, 'Oculto hasta que haya fecha')) sheet.close(); } }, 'Ocultar por ahora')));
 }
 function addPhotos() {
-  const p = picker('Elige fotos', true, 'Hasta 12 a la vez. Se hacen más chicas y pierden la ubicación.');
-  open('Agregar fotos', form('Agregar', async () => { if (!p.count()) return 'Elige al menos una foto.'; const s = await p.send('photos'); photo = s[0]; draw(); toast(s.length > 1 ? 'Fotos agregadas' : 'Foto agregada'); return true; }, p));
+  const p = picker(true, 'Hasta 12 a la vez. Se hacen más chicas y pierden la ubicación.');
+  open('Agregar fotos', form('Agregar', async () => { await p.ready(); if (!p.count()) return 'Elige al menos una foto.'; const s = await p.send('photos'); photo = s[0]; draw(); toast(s.length > 1 ? 'Fotos agregadas' : 'Foto agregada'); return true; }, p));
 }
 
-// ---- Blog
+// ---- Blog: an album
+const posts = () => [...db.blog].sort((a, b) => b.dia.localeCompare(a.dia) || b.t - a.t);
+const short = s => new Date(num(s) * 864e5).toLocaleDateString('es-MX', { timeZone: 'UTC', day: 'numeric', month: 'short' }).replace('.', '');
+const heading = x => x.titulo || short(x.dia);
+const TAPE = ['rosa', 'verde', 'morado', 'rosa', 'morado', 'verde'], TILT = [-1.5, 1.2, 1, -1.3, 1.4, -1.1];
 function blog() {
-  return [top_('Blog', 'blog'), db.blog.length ? h('div', { className: 'list' }, [...db.blog].sort((a, b) => b.dia.localeCompare(a.dia) || b.t - a.t).map(x => h('article', { className: 'card item' }, x.fotos.length > 0 && h('div', { className: 'pics' }, x.fotos.map(f => img(f, { alt: 'Foto de ' + (x.titulo || 'este día'), loading: 'lazy' }))), x.titulo && h('h3', {}, x.titulo), x.texto && h('p', { className: 'text' }, x.texto), foot(x, 'blog', 'un post')))) : empty('blog', 'Todavía no hay posts.')];
+  const all = posts(), months = []; if (!all.length) return [top_('Blog', 'blog'), empty('blog', 'Todavía no hay posts.')];
+  all.forEach((x, i) => { const k = x.dia.slice(0, 7); if (months.at(-1)?.k !== k) months.push({ k, xs: [] }); months.at(-1).xs.push([x, all.length - 1 - i]); });
+  return [top_('Blog', 'blog'), months.map(({ k, xs }) => { const t = new Date(num(k + '-01') * 864e5).toLocaleDateString('es-MX', { timeZone: 'UTC', month: 'long' });
+    return h('section', {}, h('h2', { className: 'mes' }, h('span', { className: 'hl', c: 'var(--azul)' }, t[0].toUpperCase() + t.slice(1) + (k.startsWith(day().slice(0, 4)) ? '' : ' ' + k.slice(0, 4)))),
+      h('div', { className: 'album' }, xs.map(([x, i]) => h('button', { className: 'card print', c: `var(--${TAPE[i % 6]})`, style: `--r:${TILT[i % 6]}deg`, onclick: () => { postId = x.id; blogTop = scrollY; go('post'); } },
+        x.fotos.length ? img(x.fotos[0], { className: 'shot', alt: '', loading: 'lazy' }) : h('span', { className: 'shot words pen' }, x.texto || x.titulo),
+        h('span', { className: 'pen clip', style: 'font-size:23px;-webkit-line-clamp:2' }, heading(x)), h('small', {}, `${x.titulo ? short(x.dia) + ', ' : ''}${name(x.de)}${x.fotos.length > 1 ? `, ${x.fotos.length} fotos` : ''}`))))); })];
 }
-function writePost() {
-  const t = draft('post-t', h('input', { maxLength: 80 })), x = draft('post', h('textarea', {})), d = h('input', { type: 'date', max: day(), value: day() }), p = picker('Fotos', true, 'También entran en las fotos al azar del inicio.'), id = newId();
-  open('Nuevo post', form('Publicar', async () => {
-    if (!t.value.trim() && !x.value.trim() && !p.count()) return 'Escribe algo o elige una foto.'; if (!isDay(d.value) || d.value > day()) return 'Revisa la fecha.';
-    const fotos = await p.send('photos'), ok = await save('Nuevo post', add('blog', { id, t: Date.now(), de: me, dia: d.value, titulo: t.value.trim(), texto: x.value.trim(), fotos }), 'Publicado');
+function post() {
+  const all = posts(), i = all.findIndex(x => x.id === postId), x = all[i], jump = (y, dir) => y ? h('button', { className: 'link', onclick: () => { postId = y.id; go('post'); } }, dir < 0 && icon('back'), h('span', {}, heading(y)), dir > 0 && icon('next')) : h('span');
+  return [h('div', { className: 'bar' }, h('button', { className: 'link', onclick: () => { go('blog'); scrollTo(0, blogTop); } }, icon('back'), 'Blog'), x.de === me && more('este post', item('Cambiar', () => writePost(x)), kill('un post', 'blog', x.id, () => go('blog')))),
+    h('article', { className: 'card full' }, x.fotos.map((f, k) => img(f, { alt: `Foto ${k + 1} de ${heading(x)}` })), x.titulo && h('h1', {}, x.titulo), x.texto && h('p', { className: 'text' }, x.texto), h('p', { className: 'meta' }, `${name(x.de)}, ${nice(x.dia)}`)),
+    h('div', { className: 'bar jump' }, jump(all[i + 1], -1), jump(all[i - 1], 1))];
+}
+function writePost(x) {
+  const t = h('input', { maxLength: 80 }), b = h('textarea', {}), d = h('input', { type: 'date', max: day(), value: x ? x.dia : day() }), p = x ? null : picker(true, 'También entran en las fotos al azar del inicio.'), id = x ? x.id : newId();
+  if (x) { t.value = x.titulo || ''; b.value = x.texto || ''; } else { draft('post-t', t); draft('post', b); }
+  open(x ? 'Cambiar post' : 'Nuevo post', form(x ? 'Guardar cambios' : 'Publicar', async () => {
+    await p?.ready(); const v = { dia: d.value, titulo: t.value.trim(), texto: b.value.trim() };
+    if (!v.titulo && !v.texto && !(x ? x.fotos.length : p.count())) return 'Escribe algo o elige una foto.'; if (!isDay(d.value) || d.value > day()) return 'Revisa la fecha.';
+    if (x) return save('Cambia un post', n => { const k = n.blog.find(y => y.id === id); if (k) Object.assign(k, v); }, 'Cambios guardados');
+    const fotos = await p.send('photos'), ok = await save('Nuevo post', add('blog', { id, t: Date.now(), de: me, ...v, fotos }), 'Publicado');
     if (ok) { ls.set('d:post'); ls.set('d:post-t'); } return ok;
-  }, field('Título (opcional)', t), field('¿Qué pasó?', x), field('Fecha', d), p));
+  }, field('Título (opcional)', t), field('¿Qué pasó?', b), field('Fecha', d), p));
 }
 
-// ---- Notitas
+// ---- Notitas: his on blue paper, hers on pink
+const ENVELOPE = '<svg viewBox="0 0 346 176" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H346V176H0z" fill="#fff"/><path d="M0 176 140 82M346 176 206 82" stroke="#D3C5F2" stroke-width="1.500"/><path d="M0 0H346L181 104Q173 109 165 104Z" fill="#DCCFF7" stroke="#B9A3EC" stroke-width="1.500"/></svg><svg class="wax" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="23" fill="#E0709A"/><path d="M11 31C13 21 19 13 30 10 26 18 28 26 34 31Z" fill="#fff"/></svg>';
+function envelope(n) {
+  const b = h('button', { className: 'seal', onclick: () => openNote(n) }); b.innerHTML = ENVELOPE;   // fixed drawing, no user text
+  b.append(h('span', {}, h('small', {}, 'Ábrela cuando'), h('b', {}, n.cuando))); return b;
+}
+const paper = (n, i) => h('article', { className: 'paper ' + n.de, style: `--r:${TILT[i % 6]}deg` },
+  n.foto && h('button', { className: 'snap', ariaLabel: 'Ver la foto en grande', onclick: () => look(n.foto, `Foto de ${name(n.de)}`) }, img(n.foto, { loading: 'lazy' })),
+  n.cuando && h('small', {}, `Ábrela cuando ${n.cuando}`), n.texto && h('p', { className: 'pen' }, n.texto),
+  h('div', { className: 'foot' }, h('small', {}, `${name(n.de)}, ${ago(n.t)}`, n.cuando && h('br'), n.cuando && (n.abierta ? `Abierta ${ago(n.abierta)}` : 'Todavía sellada')), n.de === me && more('esta notita', !n.abierta && item('Cambiar', () => writeNote(n)), kill('una notita', 'notas', n.id))));
 function notes() {
-  return [top_('Notitas', 'notitas'), db.notas.length ? h('div', { className: 'list' }, db.notas.map(n => {
-    if (!n.cuando) return h('article', { className: 'card item' }, h('p', { className: 'pen' }, n.texto), foot(n, 'notas', 'una notita'));
-    if (n.abierta || n.de === me) return h('article', { className: 'card item' }, h('p', { className: 'meta' }, `Ábrela cuando ${n.cuando}`), h('p', { className: 'pen', style: 'margin-top:6px' }, n.texto), h('p', { className: 'meta', style: 'margin-top:8px' }, n.abierta ? `Abierta ${ago(n.abierta)}` : `${name(other())} todavía no la abre`), foot(n, 'notas', 'una notita'));
-    return h('button', { className: 'seal', onclick: () => openNote(n) }, h('small', {}, 'Ábrela cuando'), h('b', {}, n.cuando), h('small', {}, `De ${name(n.de)}`));
-  })) : empty('notitas', 'Todavía no hay notitas.')];
+  const shut = db.notas.filter(n => n.cuando && !n.abierta && n.de !== me), rest = db.notas.filter(n => !shut.includes(n)), at = n => db.notas.length - 1 - db.notas.indexOf(n);
+  return [top_('Notitas', 'notitas'), db.notas.length ? [shut.map(envelope), h('div', { className: 'papers' }, [0, 1].map(c => h('div', {}, rest.filter((_, i) => i % 2 === c).map(n => paper(n, at(n))))))] : empty('notitas', 'Todavía no hay notitas.')];
 }
 function openNote(n) {
-  open('¿Ya es el momento?', h('p', { style: 'margin-bottom:16px' }, `Esta es para cuando ${n.cuando}. Una vez abierta, ya no se cierra.`), h('div', { className: 'stack' }, h('button', { className: 'pri', onclick: async () => { if (await save('Abre una notita', d => { const k = d.notas.find(y => y.id === n.id); if (k) k.abierta ??= Date.now(); }, null)) open(`Cuando ${n.cuando}`, h('p', { className: 'pen', style: 'font-size:30px' }, n.texto), h('p', { className: 'meta', style: 'margin-top:14px' }, `De ${name(n.de)}`)); } }, 'Sí, abrirla'), h('button', { className: 'sec', style: 'text-align:center', onclick: () => sheet.close() }, 'Todavía no')));
+  open('¿Ya es el momento?', h('p', { style: 'margin-bottom:16px' }, `Esta es para cuando ${n.cuando}. Una vez abierta, ya no se cierra.`), h('div', { className: 'stack' }, h('button', { className: 'pri', onclick: async () => { if (await save('Abre una notita', d => { const k = d.notas.find(y => y.id === n.id); if (k) k.abierta ??= Date.now(); }, null)) open(`Cuando ${n.cuando}`, n.foto && img(n.foto, { alt: `Foto de ${name(n.de)}`, className: 'big' }), h('p', { className: 'pen', style: 'font-size:30px' }, n.texto), h('p', { className: 'meta', style: 'margin-top:14px' }, `De ${name(n.de)}`)); } }, 'Sí, abrirla'), h('button', { className: 'sec', style: 'text-align:center', onclick: () => sheet.close() }, 'Todavía no')));
 }
-function writeNote() {
-  const x = draft('nota', h('textarea', { className: 'p' })), w = draft('nota-w', h('input', { placeholder: 'me extrañes', maxLength: 60, autocapitalize: 'none' })), wf = field('Ábrela cuando…', w), c = h('input', { type: 'checkbox', onchange: () => { wf.hidden = !c.checked; } }), id = newId();
-  c.checked = !!w.value; wf.hidden = !c.checked; wf.style.display = ''; 
-  open('Nueva notita', form('Dejar notita', async () => {
-    if (!x.value.trim()) return 'La notita está vacía.'; if (c.checked && !w.value.trim()) return 'Di cuándo se puede abrir.';
-    const ok = await save('Nueva notita', add('notas', { id, t: Date.now(), de: me, texto: x.value.trim(), ...(c.checked ? { cuando: w.value.trim().replace(/^(á|a)brela cuando\s+/i, '') } : {}) }), 'Notita guardada');
+function writeNote(n) {
+  const x = h('textarea', { className: 'p ' + me }), w = h('input', { placeholder: 'me extrañes', maxLength: 60, autocapitalize: 'none' }), wf = field('Ábrela cuando…', w), c = h('input', { type: 'checkbox', onchange: () => { wf.hidden = !c.checked; } }), p = n ? null : picker(false), id = n ? n.id : newId();
+  if (n) { x.value = n.texto || ''; w.value = n.cuando || ''; } else { draft('nota', x); draft('nota-w', w); }
+  c.checked = !!w.value; wf.hidden = !c.checked;
+  open(n ? 'Cambiar notita' : 'Nueva notita', form(n ? 'Guardar cambios' : 'Dejar notita', async () => {
+    await p?.ready(); if (!x.value.trim() && !(n ? n.foto : p.count())) return 'La notita está vacía.'; if (c.checked && !w.value.trim()) return 'Di cuándo se puede abrir.';
+    const texto = x.value.trim(), cuando = c.checked ? w.value.trim().replace(/^(á|a)brela cuando\s+/i, '') : undefined;
+    if (n) return save('Cambia una notita', d => { const k = d.notas.find(y => y.id === id); if (k) { k.texto = texto; if (cuando) k.cuando = cuando; else delete k.cuando; } }, 'Cambios guardados');
+    const [foto] = await p.send('data/img'), ok = await save('Nueva notita', add('notas', { id, t: Date.now(), de: me, texto, ...(foto ? { foto } : {}), ...(cuando ? { cuando } : {}) }), 'Notita guardada');
     if (ok) { ls.set('d:nota'); ls.set('d:nota-w'); } return ok;
-  }, field(`Para ${name(other())}`, x), h('label', { className: 'ck' }, c, 'Dejarla sellada para un momento'), wf));
+  }, field(`Para ${name(other())}`, x), p, h('label', { className: 'ck' }, c, 'Dejarla sellada para un momento'), wf));
 }
 
 // ---- Listas
@@ -211,11 +285,14 @@ function lists() {
     items.length ? h('div', { className: 'card', style: 'margin-top:10px' }, items.map(x => h('div', { className: 'todo' + (x.hecho ? ' done' : '') },
       h('input', { type: 'checkbox', id: 'i' + x.id, checked: !!x.hecho, onchange: async e => { const on = e.target.checked; if (!await save('Lista', d => { const k = d.listas.find(y => y.id === x.id); if (k) k.hecho = on ? Date.now() : null; }, on ? '¡Una menos!' : 'De vuelta en la lista')) e.target.checked = !on; } }),
       h('label', { htmlFor: 'i' + x.id }, x.texto, h('small', { style: 'display:block' }, name(x.de))),
-      h('button', { className: 'x', ariaLabel: `Quitar ${x.texto}`, onclick: () => open('¿Quitar de la lista?', h('p', { style: 'margin-bottom:16px' }, x.texto), h('div', { className: 'stack' }, h('button', { className: 'pri', onclick: async () => { if (await save('Lista', drop('listas', x.id), 'Quitado')) sheet.close(); } }, 'Quitar'))) }, icon('x'))))) : empty('listas', { deseos: 'Todavía no hay nada.', pelis: 'Todavía no hay pelis.', series: 'Todavía no hay series.' }[tab])];
+      more(x.texto, item('Cambiar', () => writeWish(x)), kill('algo de la lista', 'listas', x.id))))) : empty('listas', { deseos: 'Todavía no hay nada.', pelis: 'Todavía no hay pelis.', series: 'Todavía no hay series.' }[tab])];
 }
-function writeWish() {
-  const x = draft('lista', h('input', { maxLength: 140, ariaLabel: TABS[tab][1] || TABS[tab][0] })), id = newId(), k = tab;
-  open(`Agregar a ${TABS[k][0].toLowerCase()}`, form('Agregar', async () => { if (!x.value.trim()) return 'Escribe algo primero.'; const ok = await save('Lista', add('listas', { id, t: Date.now(), de: me, lista: k, texto: x.value.trim() }), 'Agregado'); if (ok) ls.set('d:lista'); return ok; }, field(TABS[k][1], x)));
+function writeWish(o) {
+  const x = h('input', { maxLength: 140, ariaLabel: TABS[tab][1] || TABS[tab][0] }), id = o ? o.id : newId(), k = tab; if (o) x.value = o.texto; else draft('lista', x);
+  open(o ? 'Cambiar' : `Agregar a ${TABS[k][0].toLowerCase()}`, form(o ? 'Guardar cambios' : 'Agregar', async () => {
+    const texto = x.value.trim(); if (!texto) return 'Escribe algo primero.';
+    const ok = await save('Lista', o ? d => { const y = d.listas.find(z => z.id === id); if (y) y.texto = texto; } : add('listas', { id, t: Date.now(), de: me, lista: k, texto }), o ? 'Cambios guardados' : 'Agregado'); if (ok && !o) ls.set('d:lista'); return ok;
+  }, field(TABS[k][1], x)));
 }
 
 // ---- Agenda: she writes, he only reads
@@ -249,26 +326,15 @@ function writeTask(x) {
   x && h('p', { className: 'link', style: 'margin-top:10px' }, del('Borrar de la agenda', async () => { if (await save('Agenda', drop('agenda', id), 'Borrado')) sheet.close(); })));
 }
 
-// ---- Motivos: only she writes here
-function reasons() {
-  const n = db.motivos.length, pic = stk('motivos'); if (pic) pic.style.transform = `scale(${Math.min(1.25, .7 + n * .03)}) rotate(${n % 2 ? 4 : -4}deg)`;
-  return [h('header', { className: 'top' }, h('h1', {}, db.tituloMotivos || 'Motivos'), pic),
-    n ? h('ol', { className: 'mot' }, db.motivos.map((m, i) => h('li', { className: 'card item' }, h('span', { className: 'n hl', c: `var(--${['rosa', 'morado', 'azul', 'verde'][(n - i - 1) % 4]})` }, String(n - i)), h('div', {}, h('p', { className: 'pen' }, m.texto), foot(m, 'motivos', 'un motivo'))))) : h('p', { className: 'empty' }, db.vacioMotivos || 'Ni un motivo todavía.')];
-}
-function writeReason() {
-  const x = draft('motivo', h('textarea', { className: 'p', ariaLabel: 'Motivo' })), id = newId();
-  open(`Motivo ${db.motivos.length + 1}`, form('Guardar', async () => { if (!x.value.trim()) return 'Escribe algo primero.'; const ok = await save('Motivo', add('motivos', { id, t: Date.now(), de: me, texto: x.value.trim() }), 'Guardado'); if (ok) ls.set('d:motivo'); return ok; }, field('', x)));
-}
-
 // ---- Daily post
 const safeLink = s => { const m = String(s).match(/https?:\/\/[^\s<>"]+/i); if (!m) return null; try { const u = new URL(m[0]); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; } };
 function daily() {
-  return [h('button', { className: 'link', onclick: () => go('inicio') }, 'Volver al inicio'), top_('Daily post', 'daily', 'El post que más me hizo pensar en ti hoy'), db.daily.length ? h('div', { className: 'list' }, db.daily.map(x => { const u = safeLink(x.link); return h('article', { className: 'card item' }, x.foto && h('div', { className: 'pics' }, img(x.foto, { alt: 'Captura del post', loading: 'lazy' })), x.texto && h('p', { className: 'pen' }, x.texto), u && h('a', { className: 'link', href: u.href, target: '_blank', rel: 'noopener noreferrer' }, `Ver en ${x.sitio}`, icon('go')), foot(x, 'daily', 'un daily post')); })) : empty('daily', 'Todavía no hay ninguno.')];
+  return [back('inicio', 'Inicio'), top_('Daily post', 'daily', 'El post que más me hizo pensar en ti hoy'), db.daily.length ? h('div', { className: 'list' }, db.daily.map(x => { const u = safeLink(x.link); return h('article', { className: 'card item' }, x.foto && h('button', { className: 'snap', ariaLabel: 'Ver la captura en grande', onclick: () => look(x.foto, 'Captura del post') }, img(x.foto, { loading: 'lazy' })), x.texto && h('p', { className: 'pen' }, x.texto), u && h('a', { className: 'link', href: u.href, target: '_blank', rel: 'noopener noreferrer' }, `Ver en ${x.sitio}`, icon('go')), h('div', { className: 'foot' }, h('small', {}, `${name(x.de)}, ${ago(x.t)}`), x.de === me && more('este daily post', kill('un daily post', 'daily', x.id)))); })) : empty('daily', 'Todavía no hay ninguno.')];
 }
 function writeDaily() {
-  const l = draft('daily-l', h('input', { inputMode: 'url', placeholder: 'https://', autocapitalize: 'none', autocomplete: 'off' })), x = draft('daily', h('textarea', { style: 'min-height:90px' })), p = picker('Captura (opcional)', false, 'Por si un día borran el post.'), id = newId();
+  const l = draft('daily-l', h('input', { inputMode: 'url', placeholder: 'https://', autocapitalize: 'none', autocomplete: 'off' })), x = draft('daily', h('textarea', { style: 'min-height:90px' })), p = picker(false, 'Una captura, por si un día borran el post.'), id = newId();
   open('Daily post', form('Guardar', async () => {
-    const u = safeLink(l.value); if (l.value.trim() && !u) return 'Ese link no se ve completo. Debe empezar con https://'; if (!u && !p.count()) return 'Pega el link o agrega una captura.';
+    await p.ready(); const u = safeLink(l.value); if (l.value.trim() && !u) return 'Ese link no se ve completo. Debe empezar con https://'; if (!u && !p.count()) return 'Pega el link o agrega una captura.';
     const [foto] = await p.send('data/img'), ok = await save('Daily post', add('daily', { id, t: Date.now(), de: me, link: u ? u.href : '', sitio: u ? u.hostname.replace(/^(www|vm|vt|m)\./, '') : '', texto: x.value.trim(), foto: foto || null }), 'Guardado');
     if (ok) { ls.set('d:daily'); ls.set('d:daily-l'); } return ok;
   }, field('Link del post', l), field('¿Por qué te hizo pensar en…?', x), p));
@@ -284,7 +350,7 @@ function settings() {
 }
 
 // ---- Entrada
-function gate(...x) { nav.hidden = true; fab.replaceChildren(); app.replaceChildren(h('div', { className: 'gate' }, h('img', { src: 'icon.png', alt: '' }), ...x)); }
+function gate(...x) { nav.hidden = true; closePop(); document.documentElement.dataset.tema = 'rosa'; fab.replaceChildren(); app.replaceChildren(h('div', { className: 'gate' }, h('img', { src: 'icon.png', alt: '' }), ...x)); }
 function who() {
   gate(h('h1', {}, '¿Quién eres?'), h('div', { className: 'who' }, ['ella', 'el'].map(w => h('button', { onclick: () => { me = w; ls.set('me', w); page = 'inicio'; draw(); scrollTo(0, 0); } }, name(w)))), h('p', { className: 'meta' }, 'Este teléfono lo va a recordar.'));
 }
