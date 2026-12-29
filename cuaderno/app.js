@@ -253,7 +253,7 @@ function writeTask(x) {
 function reasons() {
   const n = db.motivos.length, pic = stk('motivos'); if (pic) pic.style.transform = `scale(${Math.min(1.25, .7 + n * .03)}) rotate(${n % 2 ? 4 : -4}deg)`;
   return [h('header', { className: 'top' }, h('h1', {}, db.tituloMotivos || 'Motivos'), pic),
-    n ? h('ol', { className: 'mot' }, db.motivos.map((m, i) => h('li', { className: 'card item' }, h('span', { className: 'n hl', c: `var(--${['rosa', 'morado', 'azul', 'verde'][(n - i - 1) % 4]})` }, String(n - i)), h('div', {}, h('p', { className: 'pen' }, m.texto), foot(m, 'motivos', 'un motivo'))))) : h('p', { className: 'empty' }, me === 'ella' ? 'Ni un motivo todavía. Tómate tu tiempo.' : 'Ni un motivo todavía. Disfrútalo mientras dure.')];
+    n ? h('ol', { className: 'mot' }, db.motivos.map((m, i) => h('li', { className: 'card item' }, h('span', { className: 'n hl', c: `var(--${['rosa', 'morado', 'azul', 'verde'][(n - i - 1) % 4]})` }, String(n - i)), h('div', {}, h('p', { className: 'pen' }, m.texto), foot(m, 'motivos', 'un motivo'))))) : h('p', { className: 'empty' }, db.vacioMotivos || 'Ni un motivo todavía.')];
 }
 function writeReason() {
   const x = draft('motivo', h('textarea', { className: 'p' })), id = newId();
