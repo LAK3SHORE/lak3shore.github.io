@@ -256,8 +256,8 @@ function reasons() {
     n ? h('ol', { className: 'mot' }, db.motivos.map((m, i) => h('li', { className: 'card item' }, h('span', { className: 'n hl', c: `var(--${['rosa', 'morado', 'azul', 'verde'][(n - i - 1) % 4]})` }, String(n - i)), h('div', {}, h('p', { className: 'pen' }, m.texto), foot(m, 'motivos', 'un motivo'))))) : h('p', { className: 'empty' }, db.vacioMotivos || 'Ni un motivo todavía.')];
 }
 function writeReason() {
-  const x = draft('motivo', h('textarea', { className: 'p' })), id = newId();
-  open(`Motivo ${db.motivos.length + 1}`, form('Que quede escrito', async () => { if (!x.value.trim()) return 'Algo habrá hecho. Escríbelo.'; const ok = await save('Motivo', add('motivos', { id, t: Date.now(), de: me, texto: x.value.trim() }), 'Quedó registrado'); if (ok) ls.set('d:motivo'); return ok; }, field('¿Ahora qué hizo?', x)));
+  const x = draft('motivo', h('textarea', { className: 'p', ariaLabel: 'Motivo' })), id = newId();
+  open(`Motivo ${db.motivos.length + 1}`, form('Guardar', async () => { if (!x.value.trim()) return 'Algo habrá hecho. Escríbelo.'; const ok = await save('Motivo', add('motivos', { id, t: Date.now(), de: me, texto: x.value.trim() }), 'Quedó registrado'); if (ok) ls.set('d:motivo'); return ok; }, field('', x)));
 }
 
 // ---- Daily post
