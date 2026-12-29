@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Cuaderno</title>
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://*.mzstatic.com https://coverartarchive.org https://archive.org https://*.archive.org; font-src 'self'; connect-src 'self' https://api.github.com https://itunes.apple.com https://*.mzstatic.com https://musicbrainz.org https://coverartarchive.org https://archive.org https://*.archive.org; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="app.css?v=3">
+<link rel="stylesheet" href="app.css?v=4">
 </head>
 <body>
 <main id="app"><p class="wait">Abriendo el cuaderno…</p></main>
@@ -23,9 +23,9 @@
 <nav id="nav" aria-label="Secciones" hidden></nav>
 <dialog id="sheet" aria-labelledby="sheet-t"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
-<script src="config.js?v=3"></script>
-<script src="store.js?v=3"></script>
-<script src="flores.js?v=3"></script>
-<script src="app.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="store.js?v=4"></script>
+<script src="flores.js?v=4"></script>
+<script src="app.js?v=4"></script>
 </body>
 </html>

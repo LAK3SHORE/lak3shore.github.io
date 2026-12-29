@@ -87,11 +87,11 @@ class GitHub {
 }
 
 class Trial {
-  constructor() { const saved = ls.get('trial6'); this.db = saved ? JSON.parse(saved) : CFG.demo.db(); this.extra = new Map(); }
+  constructor() { const saved = ls.get('trial7'); this.db = saved ? JSON.parse(saved) : CFG.demo.db(); this.extra = new Map(); }
   async load() { return this.db; }
   async list() {}
   offline() { return this.db; }
-  async change(_, fn) { const n = structuredClone(this.db); fn(n); this.db = n; ls.set('trial6', JSON.stringify(n)); return n; }
+  async change(_, fn) { const n = structuredClone(this.db); fn(n); this.db = n; ls.set('trial7', JSON.stringify(n)); return n; }
   async upload(path, blob) { this.extra.set(path, URL.createObjectURL(blob)); return path; }
   photos() { return [...CFG.demo.photos, ...[...this.extra.keys()].filter(p => p.startsWith('photos/'))]; }
   async url(p) { if (this.extra.has(p)) return this.extra.get(p); if (/^(photos|stickers)\//.test(p) && !/\/\d{6,}/.test(p)) return p; throw new Fail('missing'); }
