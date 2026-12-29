@@ -293,7 +293,7 @@ async function enter(token) {
   const kept = store.offline(); if (kept && me) { db = kept; draw(); }
   try { await Promise.all([store.load(), store.list()]); db = store.db; }
   catch (e) {
-    if (e.kind === 'key') { ls.set('token'); return ask('La llave cambió. Escribe la frase otra vez.'); }
+    if (e.kind === 'key') { ls.set('token'); return ask('La llave cambió. Escribe la contraseña otra vez.'); }
     if (kept && me) return toast('Sin conexión. Ves lo último que se guardó.');
     return gate(h('h1', {}, 'No se pudo abrir'), h('p', {}, why(e).replace(' No se guardó nada.', '')), h('button', { className: 'pri', onclick: () => enter(token) }, 'Intentar otra vez'));
   }
@@ -303,29 +303,29 @@ async function lockedKey() { const r = await fetch('llave.json', { cache: 'no-st
 function ask(msg) {
   const p = h('input', { type: 'password', autocomplete: 'current-password', autocapitalize: 'none', spellcheck: false }), show = h('input', { type: 'checkbox', onchange: () => { p.type = show.checked ? 'text' : 'password'; } });
   const f = form('Abrir', async () => {
-    if (!p.value.trim()) return 'Escribe la frase.'; const k = await lockedKey(); if (!k) return 'El cuaderno todavía no está configurado.';
-    try { const t = await Store.unlock(k, p.value); ls.set('token', t); await enter(t); } catch (e) { if (e.kind === 'phrase') return 'Esa no es la frase. Revisa las palabras y los espacios.'; throw e; }
-  }, field('Frase secreta', p), h('label', { className: 'ck' }, show, 'Mostrar la frase'));
-  gate(h('h1', {}, 'Este cuaderno es de dos'), msg && h('p', {}, msg), f, h('p', { className: 'meta' }, 'Solo se escribe la primera vez.'));
+    if (!p.value.trim()) return 'Escribe la contraseña.'; const k = await lockedKey(); if (!k) return 'El cuaderno todavía no está configurado.';
+    try { const t = await Store.unlock(k, p.value); ls.set('token', t); await enter(t); } catch (e) { if (e.kind === 'phrase') return 'Esa no es la contraseña. Revisa las palabras y los espacios.'; throw e; }
+  }, field('Contraseña', p), h('label', { className: 'ck' }, show, 'Mostrar la contraseña'));
+  gate(h('h1', {}, 'boink'), msg && h('p', {}, msg), f);
 }
 // Runs once, on his phone or computer. Locks the GitHub key with the phrase.
 function setup() {
   const k = h('input', { type: 'password', autocomplete: 'off' }), a = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: false }), b = h('input', { type: 'text', autocomplete: 'off', autocapitalize: 'none', spellcheck: false });
-  gate(h('h1', {}, 'Configurar el cuaderno'), h('p', {}, 'Esto se hace una sola vez. La llave se cierra con la frase aquí mismo, y nunca sale abierta de este aparato.'),
+  gate(h('h1', {}, 'Configurar el cuaderno'), h('p', {}, 'Esto se hace una sola vez. La llave se cierra con la contraseña aquí mismo, y nunca sale abierta de este aparato.'),
     form('Cerrar la llave', async () => {
       const t = k.value.trim(), p = Store.tidy(a.value); if (!t) return 'Pega la llave de GitHub.';
       if (!t.startsWith('github_pat_')) return 'Usa una llave "fine-grained", que empieza con github_pat_. Las otras abren todos tus repos.';
-      if (p.split(' ').length < 5 || p.length < 24) return 'Usa al menos 5 palabras al azar.'; if (new Set(p.split(' ')).size < 5) return 'Usa 5 palabras distintas.'; if (p !== Store.tidy(b.value)) return 'Las dos frases no son iguales.';
+      if (p.split(' ').length < 5 || p.length < 24) return 'Usa al menos 5 palabras al azar.'; if (new Set(p.split(' ')).size < 5) return 'Usa 5 palabras distintas.'; if (p !== Store.tidy(b.value)) return 'Las dos contraseñas no son iguales.';
       const s = new Store.GitHub(t); try { await s.load(); } catch (e) { return e.kind === 'missing' ? 'Esa llave no abre el repo del cuaderno. Revisa que lo elegiste al crearla.' : why(e); }
       const box = await Store.lock(t, p), q = new URLSearchParams({ filename: 'llave.json', value: box });
       gate(h('h1', {}, 'Llave cerrada'), h('p', {}, 'Falta guardarla en tu página. El botón abre GitHub con todo escrito: solo toca "Commit changes". Tarda un minuto en publicarse.'), h('a', { className: 'pri', style: 'display:grid;place-items:center;text-decoration:none', target: '_blank', rel: 'noopener', href: `https://github.com/${CFG.keyRepo}/new/${CFG.branch}/${CFG.keyDir}?${q}` }, 'Guardar en GitHub'), h('button', { className: 'sec', style: 'text-align:center', onclick: () => { ls.set('token', t); history.replaceState(null, '', location.pathname); enter(t); } }, 'Ya la guardé, abrir el cuaderno'));
-    }, field('Llave de GitHub', k), field('Frase secreta', a, 'Cinco palabras al azar o más. Mayúsculas y espacios de más no importan.'), field('Repite la frase', b)));
+    }, field('Llave de GitHub', k), field('Contraseña', a, 'Cinco palabras al azar o más. Mayúsculas y espacios de más no importan.'), field('Repite la contraseña', b)));
 }
 
 async function refresh() {
   if (!store || !db || !me || busy || sheet.open || asleep || document.hidden || Date.now() - (store.wrote || 0) < 15000) return;
   asleep = true; const before = JSON.stringify(db);
-  try { await store.load(); await store.list(); if (!busy && JSON.stringify(store.db) !== before) { db = store.db; if (!sheet.open) draw(); } } catch (e) { if (e.kind === 'key') { ls.set('token'); ask('La llave cambió. Escribe la frase otra vez.'); } } finally { asleep = false; }
+  try { await store.load(); await store.list(); if (!busy && JSON.stringify(store.db) !== before) { db = store.db; if (!sheet.open) draw(); } } catch (e) { if (e.kind === 'key') { ls.set('token'); ask('La llave cambió. Escribe la contraseña otra vez.'); } } finally { asleep = false; }
 }
 document.addEventListener('visibilitychange', refresh); setInterval(refresh, 60000);
 
