@@ -149,7 +149,7 @@ function draw() {
     return h('button', { 'aria-current': p === own ? 'page' : null, onclick: () => go(p) }, h('span', {}, PAGES[p][0]), fresh && h('i', { title: 'Hay algo nuevo', role: 'img', ariaLabel: 'Hay algo nuevo' }));
   }));
   const f = { blog: ['Nuevo post', () => writePost()], notitas: ['Nueva notita', () => writeNote()], listas: ['Agregar', () => writeWish()], agenda: me === 'ella' && ['Agregar', () => writeTask()], animo: me === 'ella' && ['¿Cómo te sientes?', moodSheet], daily: ['Nuevo daily post', writeDaily] }[page];
-  fab.replaceChildren(...(f ? [h('button', { className: 'pri', onclick: f[1] }, f[0])] : []));
+  fab.replaceChildren(...(f ? [page === 'blog' || page === 'notitas' ? h('button', { className: 'pri plus', ariaLabel: f[0], onclick: f[1] }, icon('plus')) : h('button', { className: 'pri', onclick: f[1] }, f[0])] : []));
 }
 function go(p) { page = p; draw(); scrollTo(0, 0); }
 const top_ = (title, slot, sub) => h('header', { className: 'top' }, h('div', {}, h('h1', {}, title), sub && h('p', { className: 'meta', style: 'margin-top:8px' }, sub)), stk(slot));
@@ -174,11 +174,12 @@ function home() {
       h('button', { className: 'x', ariaLabel: 'Ver el calendario', onclick: calendar }, icon('cal'))),
     upcoming(),
     h('section', { className: 'card count' }, db.contadores.map(c => h('button', { onclick: () => counter(c.id) }, h('b', { className: 'hl', c: `var(--${c.c})` }, count(c)), c.texto))),
+    db.ramo && h('button', { className: 'flores', ariaLabel: 'Ver el ramo de flores', onclick: () => Ramo.show(db.ramo) }, Ramo.preview()),
     h('button', { className: 'note', onclick: () => go('notitas') }, h('span', {}, h('span', { className: 'pen clip' }, note ? note.texto || 'Te dejaron una foto.' : 'Todavía no hay notitas.'), h('small', {}, note ? `${name(note.de)}, ${ago(note.t)}` : 'Escribir una')), stk('nota')),
     h('div', { className: 'row', style: 'margin-top:6px;justify-content:space-between' }, h('button', { onclick: nextVisit }, nx.fecha && left >= 0 ? 'Cambiar próxima fecha' : 'Poner próxima fecha'), me === 'el' && h('button', { onclick: settings }, icon('gear'), 'Ajustes')),
   ];
 }
-function tank() { open('tiburones', h('p', { style: 'margin-bottom:8px' }, 'Pronto el tanque va a vivir aquí adentro. Mientras tanto, los tiburones siguen a salvo en el de siempre.')); }
+function tank() { open('tiburones', h('p', { className: 'pen', style: 'margin-bottom:12px' }, 'aguanta, ya casi los traigo')); }
 const face = t => { const a = db.animos.find(x => x.t === t); return a && img('stickers/' + a.s, { className: 'stk' }); };
 function moodSheet() {
   open('¿Cómo te sientes?', h('div', { className: 'moods' }, db.animos.map(a => h('button', { onclick: async () => { moodDay = day(); month = day().slice(0, 7); if (await save('Estado de ánimo', add('animo', { id: newId(), t: Date.now(), de: me, texto: a.t }), 'Anotado')) sheet.close(); } }, img('stickers/' + a.s, { className: 'stk' }), a.t))));
@@ -244,7 +245,7 @@ function writePost(x) {
     if (x) return save('Cambia un post', n => { const k = n.blog.find(y => y.id === id); if (k) Object.assign(k, v); }, 'Cambios guardados');
     const fotos = await p.send('photos'), ok = await save('Nuevo post', add('blog', { id, t: Date.now(), de: me, ...v, fotos }), 'Publicado');
     if (ok) { ls.set('d:post'); ls.set('d:post-t'); } return ok;
-  }, field('Título (opcional)', t), field('¿Qué pasó?', b), field('Fecha', d), p));
+  }, field('Título (opcional)', t), field('Descripción', b), field('Fecha', d), p));
 }
 
 // ---- Notitas: his on blue paper, hers on pink
@@ -389,7 +390,7 @@ function setup() {
 }
 
 async function refresh() {
-  if (!store || !db || !me || busy || sheet.open || asleep || document.hidden || Date.now() - (store.wrote || 0) < 15000) return;
+  if (!store || !db || !me || busy || document.querySelector('dialog[open]') || asleep || document.hidden || Date.now() - (store.wrote || 0) < 15000) return;
   asleep = true; const before = JSON.stringify(db);
   try { await store.load(); await store.list(); if (!busy && JSON.stringify(store.db) !== before) { db = store.db; if (!sheet.open) draw(); } } catch (e) { if (e.kind === 'key') { ls.set('token'); ask('La llave cambió. Escribe la contraseña otra vez.'); } } finally { asleep = false; }
 }
