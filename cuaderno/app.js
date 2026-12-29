@@ -180,7 +180,7 @@ function home() {
     h('div', { className: 'row', style: 'margin-top:6px;justify-content:space-between' }, h('button', { onclick: nextVisit }, nx.fecha && left >= 0 ? 'Cambiar próxima fecha' : 'Poner próxima fecha'), me === 'el' && h('button', { onclick: settings }, icon('gear'), 'Ajustes')),
   ];
 }
-function tank() { open('tiburones', h('p', { className: 'pen', style: 'margin-bottom:12px' }, 'aguanta, ya casi los traigo')); }
+function tank() { location.href = 'tanque.html'; }
 const face = t => { const a = db.animos.find(x => x.t === t); return a && img('stickers/' + a.s, { className: 'stk' }); };
 function moodSheet() {
   open('¿Cómo te sientes?', h('div', { className: 'moods' }, db.animos.map(a => h('button', { onclick: async () => { moodDay = day(); month = day().slice(0, 7); if (await save('Estado de ánimo', add('animo', { id: newId(), t: Date.now(), de: me, texto: a.t }), 'Anotado')) sheet.close(); } }, img('stickers/' + a.s, { className: 'stk' }), a.t))));

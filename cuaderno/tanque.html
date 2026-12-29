@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob:; font-src 'self'; connect-src 'self' https://api.github.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuaderno">
+<title>Tiburones</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="tanque.css?v=6">
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Un tanque dibujado con letras, con tiburones pequeños nadando"></canvas>
+
+<div id="top">
+  <div><button id="home">&lt;- volver a casa</button><button id="day" aria-pressed="true">día</button><button id="night" aria-pressed="false">noche</button><span id="clock"></span><button id="help" aria-label="cómo funciona">(?)</button></div>
+  <div id="tanks"><span>tanque</span><button aria-pressed="true" aria-label="tanque 1">[1]</button><button aria-label="tanque 2">[2]</button><button aria-label="tanque 3">[3]</button><button aria-label="tanque 4">[4]</button><span id="count"></span></div>
+</div>
+
+<div id="bottom">
+  <button id="status" aria-live="polite">abriendo el tanque…</button>
+  <div id="tools" hidden>
+    <button data-tool="pet"><b>&lt;3</b>acariciar</button>
+    <button data-tool="feed"><b>.:*</b>comida</button>
+    <button data-tool="laser"><b>--+</b>láser</button>
+    <button data-tool="bubble"><b>( )</b>burbuja</button>
+    <button data-tool="ball"><b>(+)</b>pelota</button>
+  </div>
+</div>
+
+<dialog id="nameBox">
+  <form method="dialog">
+    <h2>¿cómo se llama?</h2>
+    <input id="nameIn" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="nombre del tiburón">
+    <div class="row"><button value="skip">ahora no</button><button value="ok">guardar</button></div>
+  </form>
+</dialog>
+
+<dialog id="helpBox">
+  <h2>cómo funciona</h2>
+  <div id="helpText"></div>
+  <div class="row"><span></span><button id="closeHelp">cerrar</button></div>
+</dialog>
+
+<script src="config.js?v=6"></script>
+<script src="store.js?v=6"></script>
+<script src="tanque.js?v=6"></script>
+</body>
+</html>

@@ -1,5 +1,5 @@
 // Keeps a copy of the empty app so that it opens without signal. Never touches private data.
-const C = 'cuaderno-app-5';
+const C = 'cuaderno-app-6';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('cuaderno-app-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

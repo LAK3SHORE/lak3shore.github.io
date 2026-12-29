@@ -1,0 +1,57 @@
+@font-face{font-family:'Intel One Mono';src:url(fonts/mono-400.woff2) format('woff2');font-weight:400}
+@font-face{font-family:'Intel One Mono';src:url(fonts/mono-500.woff2) format('woff2');font-weight:500}
+  :root {
+    --bg: #000; --blue: #4A70A9; --light: #8FABD4; --text: #DADADA; --dim: #888; --border: #1C1C1C;
+    --mono: 'Intel One Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body {
+    height: 100%; overflow: hidden; background: var(--bg); color: var(--text);
+    font: 13px/1.4 var(--mono); overscroll-behavior: none;
+    -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  button { font: inherit; color: var(--light); background: none; border: 0; cursor: pointer; touch-action: manipulation; }
+  :focus-visible { outline: 1px solid var(--light); outline-offset: -3px; }
+
+  #top { position: fixed; top: 0; left: 0; right: 0; padding: env(safe-area-inset-top) 6px 0; pointer-events: none; }
+  #top > div { display: flex; align-items: center; }
+  #top button { pointer-events: auto; }
+  #home { margin-right: auto; color: var(--text) !important; }
+  #tanks button { padding: 0 4px; }
+  #tanks span { color: var(--dim); padding: 0 6px 0 9px; }
+  #count { margin-left: auto; color: var(--light) !important; }
+  #top button { min-height: 44px; min-width: 44px; padding: 0 9px; color: var(--dim); }
+  #top button[aria-pressed=true] { color: var(--text); }
+  #clock { color: var(--blue); margin-left: 6px; pointer-events: none; }
+  
+
+  #bottom {
+    position: fixed; left: 0; right: 0; bottom: 0; background: var(--bg);
+    border-top: 1px solid var(--border); padding-bottom: env(safe-area-inset-bottom);
+  }
+  #status { display: block; width: 100%; height: 48px; padding: 0 12px; text-align: center; color: var(--light); font-size: 12px; white-space: pre-line; line-height: 1.45; cursor: default; }
+  #status.named { cursor: pointer; }
+  #tools { display: flex; max-width: 560px; margin: 0 auto; padding: 0 4px 4px; }
+  #tools[hidden] { display: none; }
+  #tools button { flex: 1; min-height: 54px; color: var(--dim); border-top: 1px solid transparent; }
+  #tools b { display: block; font-weight: 500; font-size: 15px; white-space: pre; }
+  #tools button[aria-pressed=true] { color: var(--text); border-top-color: var(--light); }
+
+  dialog {
+    margin: auto; width: min(340px, calc(100vw - 32px)); padding: 20px; color: var(--text);
+    background: #050505; border: 1px solid var(--blue); font: inherit;
+  }
+  dialog::backdrop { background: rgba(0,0,0,.6); }
+  dialog h2 { font-size: 15px; font-weight: 500; margin-bottom: 12px; }
+  dialog p { margin-bottom: 8px; color: var(--light); }
+  dialog input {
+    width: 100%; height: 46px; padding: 0 10px; font: 16px var(--mono); color: var(--text);
+    background: #000; border: 1px solid var(--blue); border-radius: 0;
+    -webkit-user-select: text; user-select: text;
+  }
+  dialog .row { display: flex; justify-content: space-between; margin-top: 12px; }
+  dialog .row button { min-height: 44px; padding: 0 12px; }
+  #tools button { padding: 0; min-width: 0; }
+  @media (max-width: 350px) { #tools button { font-size: 11.5px; } }
