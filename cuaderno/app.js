@@ -142,14 +142,14 @@ function home() {
       h('span', {}, h('span', { className: 'meta' }, me === 'ella' ? (mood ? `Te sientes, ${ago(mood.t)}` : 'Tu estado de ánimo') : `${name('ella')} se siente` + (mood ? `, ${ago(mood.t)}` : '')), h('span', { className: 'pen', style: 'display:block' }, mood ? mood.texto : me === 'ella' ? '¿Cómo te sientes?' : 'Todavía no lo dice'))),
     upcoming(),
     h('section', { className: 'card count' }, db.contadores.map(c => h('button', { onclick: () => counter(c.id) }, h('b', { className: 'hl', c: `var(--${c.c})` }, count(c)), c.texto))),
-    h('button', { className: 'note', onclick: () => go('notitas') }, h('span', {}, h('span', { className: 'pen clip' }, note ? note.texto : 'Aquí va a salir la última notita.'), h('small', {}, note ? `${name(note.de)}, ${ago(note.t)}` : 'Escribir una')), stk('nota')),
-    h('button', { className: 'daily', onclick: () => go('daily') }, h('span', {}, h('b', {}, 'Daily post'), h('small', { className: 'clip', style: '-webkit-line-clamp:1' }, dp ? dp.texto || dp.sitio : 'El post que me hizo pensar en ti')), icon('go')),
+    h('button', { className: 'note', onclick: () => go('notitas') }, h('span', {}, h('span', { className: 'pen clip' }, note ? note.texto : 'Todavía no hay notitas.'), h('small', {}, note ? `${name(note.de)}, ${ago(note.t)}` : 'Escribir una')), stk('nota')),
+    h('button', { className: 'daily', onclick: () => go('daily') }, h('span', {}, h('b', {}, 'Daily post'), h('small', { className: 'clip', style: '-webkit-line-clamp:1' }, dp ? dp.texto || dp.sitio : 'Todavía no hay ninguno.')), icon('go')),
     h('div', { className: 'row', style: 'margin-top:6px;justify-content:space-between' }, h('button', { onclick: nextVisit }, nx.fecha && left >= 0 ? 'Cambiar próxima fecha' : 'Poner próxima fecha'), h('button', { onclick: settings }, icon('gear'), 'Ajustes')),
   ];
 }
 function moodSheet() {
   const hist = h('div', { className: 'hist' }, db.animo.slice(0, 30).map(m => h('div', {}, h('span', { className: 'pen', style: 'font-size:22px' }, m.texto), h('span', { className: 'meta' }, ago(m.t)))));
-  if (me !== 'ella') return open(`Cómo se siente ${name('ella')}`, db.animo.length ? hist : h('p', {}, 'Cuando ella elija uno, lo vas a ver aquí.'));
+  if (me !== 'ella') return open(`Cómo se siente ${name('ella')}`, db.animo.length ? hist : h('p', {}, 'Todavía no hay nada.'));
   open('¿Cómo te sientes?', h('div', { className: 'moods' }, db.animos.map(a => h('button', { onclick: async () => { if (await save('Estado de ánimo', add('animo', { id: newId(), t: Date.now(), de: me, texto: a.t }), 'Anotado')) sheet.close(); } }, img('stickers/' + a.s, { className: 'stk' }), a.t))), db.animo.length > 0 && [h('h3', { style: 'margin:22px 0 0' }, 'Antes'), hist]);
 }
 function counter(id) {
@@ -171,7 +171,7 @@ function addPhotos() {
 
 // ---- Blog
 function blog() {
-  return [top_('Blog', 'blog'), db.blog.length ? h('div', { className: 'list' }, [...db.blog].sort((a, b) => b.dia.localeCompare(a.dia) || b.t - a.t).map(x => h('article', { className: 'card item' }, x.fotos.length > 0 && h('div', { className: 'pics' }, x.fotos.map(f => img(f, { alt: 'Foto de ' + (x.titulo || 'este día'), loading: 'lazy' }))), x.titulo && h('h3', {}, x.titulo), x.texto && h('p', { className: 'text' }, x.texto), foot(x, 'blog', 'un post')))) : empty('blog', 'Todavía no hay posts. El primero puede ser la última vez que se vieron.')];
+  return [top_('Blog', 'blog'), db.blog.length ? h('div', { className: 'list' }, [...db.blog].sort((a, b) => b.dia.localeCompare(a.dia) || b.t - a.t).map(x => h('article', { className: 'card item' }, x.fotos.length > 0 && h('div', { className: 'pics' }, x.fotos.map(f => img(f, { alt: 'Foto de ' + (x.titulo || 'este día'), loading: 'lazy' }))), x.titulo && h('h3', {}, x.titulo), x.texto && h('p', { className: 'text' }, x.texto), foot(x, 'blog', 'un post')))) : empty('blog', 'Todavía no hay posts.')];
 }
 function writePost() {
   const t = draft('post-t', h('input', { maxLength: 80 })), x = draft('post', h('textarea', {})), d = h('input', { type: 'date', max: day(), value: day() }), p = picker('Fotos', true, 'También entran en las fotos al azar del inicio.'), id = newId();
@@ -188,7 +188,7 @@ function notes() {
     if (!n.cuando) return h('article', { className: 'card item' }, h('p', { className: 'pen' }, n.texto), foot(n, 'notas', 'una notita'));
     if (n.abierta || n.de === me) return h('article', { className: 'card item' }, h('p', { className: 'meta' }, `Ábrela cuando ${n.cuando}`), h('p', { className: 'pen', style: 'margin-top:6px' }, n.texto), h('p', { className: 'meta', style: 'margin-top:8px' }, n.abierta ? `Abierta ${ago(n.abierta)}` : `${name(other())} todavía no la abre`), foot(n, 'notas', 'una notita'));
     return h('button', { className: 'seal', onclick: () => openNote(n) }, h('small', {}, 'Ábrela cuando'), h('b', {}, n.cuando), h('small', {}, `De ${name(n.de)}`));
-  })) : empty('notitas', 'Nadie ha dejado una notita. Alguien tiene que empezar.')];
+  })) : empty('notitas', 'Todavía no hay notitas.')];
 }
 function openNote(n) {
   open('¿Ya es el momento?', h('p', { style: 'margin-bottom:16px' }, `Esta es para cuando ${n.cuando}. Una vez abierta, ya no se cierra.`), h('div', { className: 'stack' }, h('button', { className: 'pri', onclick: async () => { if (await save('Abre una notita', d => { const k = d.notas.find(y => y.id === n.id); if (k) k.abierta ??= Date.now(); }, null)) open(`Cuando ${n.cuando}`, h('p', { className: 'pen', style: 'font-size:30px' }, n.texto), h('p', { className: 'meta', style: 'margin-top:14px' }, `De ${name(n.de)}`)); } }, 'Sí, abrirla'), h('button', { className: 'sec', style: 'text-align:center', onclick: () => sheet.close() }, 'Todavía no')));
@@ -204,14 +204,14 @@ function writeNote() {
 }
 
 // ---- Listas
-const TABS = { deseos: ['Deseos', 'Un lugar, un plan, un antojo'], pelis: ['Pelis', 'Una película'], series: ['Series', 'Una serie'] };
+const TABS = { deseos: ['Cosas por hacer', 'Un lugar, un plan, un antojo'], pelis: ['Pelis', 'Una película'], series: ['Series', 'Una serie'] };
 function lists() {
   const items = db.listas.filter(x => x.lista === tab).sort((a, b) => !!a.hecho - !!b.hecho || b.t - a.t);
   return [top_('Listas', 'listas'), h('div', { className: 'tabs' }, Object.entries(TABS).map(([k, v]) => h('button', { 'aria-pressed': String(k === tab), onclick: () => { tab = k; draw(); } }, h('span', {}, v[0])))),
     items.length ? h('div', { className: 'card', style: 'margin-top:10px' }, items.map(x => h('div', { className: 'todo' + (x.hecho ? ' done' : '') },
       h('input', { type: 'checkbox', id: 'i' + x.id, checked: !!x.hecho, onchange: async e => { const on = e.target.checked; if (!await save('Lista', d => { const k = d.listas.find(y => y.id === x.id); if (k) k.hecho = on ? Date.now() : null; }, on ? '¡Una menos!' : 'De vuelta en la lista')) e.target.checked = !on; } }),
       h('label', { htmlFor: 'i' + x.id }, x.texto, h('small', { style: 'display:block' }, name(x.de))),
-      h('button', { className: 'x', ariaLabel: `Quitar ${x.texto}`, onclick: () => open('¿Quitar de la lista?', h('p', { style: 'margin-bottom:16px' }, x.texto), h('div', { className: 'stack' }, h('button', { className: 'pri', onclick: async () => { if (await save('Lista', drop('listas', x.id), 'Quitado')) sheet.close(); } }, 'Quitar'))) }, icon('x'))))) : empty('listas', { deseos: 'La lista de deseos está vacía. ¿Qué quieren hacer juntos?', pelis: 'Nada por ver. ¿Cuál es la siguiente?', series: 'Ninguna serie pendiente. Sospechoso.' }[tab])];
+      h('button', { className: 'x', ariaLabel: `Quitar ${x.texto}`, onclick: () => open('¿Quitar de la lista?', h('p', { style: 'margin-bottom:16px' }, x.texto), h('div', { className: 'stack' }, h('button', { className: 'pri', onclick: async () => { if (await save('Lista', drop('listas', x.id), 'Quitado')) sheet.close(); } }, 'Quitar'))) }, icon('x'))))) : empty('listas', { deseos: 'Todavía no hay nada.', pelis: 'Todavía no hay pelis.', series: 'Todavía no hay series.' }[tab])];
 }
 function writeWish() {
   const x = draft('lista', h('input', { maxLength: 140 })), id = newId(), k = tab;
@@ -234,7 +234,7 @@ function agenda() {
   const group = (t, xs) => xs.length > 0 && h('section', {}, h('h2', { style: 'margin:24px 0 10px' }, t), h('div', { className: 'card' }, xs.map(row)));
   const far = x => -since(x.dia);
   return [top_('Agenda', 'agenda', me === 'ella' ? null : `La escribe ${name('ella')}. Tú solo la ves.`),
-    open_.length ? [group('Atrasado', open_.filter(x => far(x) < 0)), group('Hoy', open_.filter(x => far(x) === 0)), group('Mañana', open_.filter(x => far(x) === 1)), group('Esta semana', open_.filter(x => far(x) > 1 && far(x) < 7)), group('Más adelante', open_.filter(x => far(x) >= 7))] : h('p', { className: 'empty' }, me === 'ella' ? 'No hay nada pendiente. Agrega una tarea, un examen o un recordatorio.' : `${name('ella')} no tiene nada pendiente.`),
+    open_.length ? [group('Atrasado', open_.filter(x => far(x) < 0)), group('Hoy', open_.filter(x => far(x) === 0)), group('Mañana', open_.filter(x => far(x) === 1)), group('Esta semana', open_.filter(x => far(x) > 1 && far(x) < 7)), group('Más adelante', open_.filter(x => far(x) >= 7))] : empty('agenda', done.length ? 'No hay nada pendiente.' : 'Todavía no hay nada.'),
     group('Terminado', done)];
 }
 function writeTask(x) {
@@ -263,7 +263,7 @@ function writeReason() {
 // ---- Daily post
 const safeLink = s => { const m = String(s).match(/https?:\/\/[^\s<>"]+/i); if (!m) return null; try { const u = new URL(m[0]); return /^https?:$/.test(u.protocol) ? u : null; } catch { return null; } };
 function daily() {
-  return [h('button', { className: 'link', onclick: () => go('inicio') }, 'Volver al inicio'), top_('Daily post', 'daily', 'El post que más me hizo pensar en ti hoy'), db.daily.length ? h('div', { className: 'list' }, db.daily.map(x => { const u = safeLink(x.link); return h('article', { className: 'card item' }, x.foto && h('div', { className: 'pics' }, img(x.foto, { alt: 'Captura del post', loading: 'lazy' })), x.texto && h('p', { className: 'pen' }, x.texto), u && h('a', { className: 'link', href: u.href, target: '_blank', rel: 'noopener noreferrer' }, `Ver en ${x.sitio}`, icon('go')), foot(x, 'daily', 'un daily post')); })) : empty('daily', 'Todavía no hay ninguno. Pega el link del que te hizo pensar en ella o en él.')];
+  return [h('button', { className: 'link', onclick: () => go('inicio') }, 'Volver al inicio'), top_('Daily post', 'daily', 'El post que más me hizo pensar en ti hoy'), db.daily.length ? h('div', { className: 'list' }, db.daily.map(x => { const u = safeLink(x.link); return h('article', { className: 'card item' }, x.foto && h('div', { className: 'pics' }, img(x.foto, { alt: 'Captura del post', loading: 'lazy' })), x.texto && h('p', { className: 'pen' }, x.texto), u && h('a', { className: 'link', href: u.href, target: '_blank', rel: 'noopener noreferrer' }, `Ver en ${x.sitio}`, icon('go')), foot(x, 'daily', 'un daily post')); })) : empty('daily', 'Todavía no hay ninguno.')];
 }
 function writeDaily() {
   const l = draft('daily-l', h('input', { inputMode: 'url', placeholder: 'https://', autocapitalize: 'none', autocomplete: 'off' })), x = draft('daily', h('textarea', { style: 'min-height:90px' })), p = picker('Captura (opcional)', false, 'Por si un día borran el post.'), id = newId();
