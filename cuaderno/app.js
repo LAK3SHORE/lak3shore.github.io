@@ -221,7 +221,7 @@ function addPhotos() {
 function songCard() {
   const c = db.canciones?.[other()], fresh = c && Date.now() - c.t < 432e5;
   return h('div', { className: 'card song' }, c?.foto ? img(c.foto, { className: 'cover' }) : h('span', { className: 'cover' }, icon('note')),
-    h('div', {}, h('span', { className: 'meta' }, !c ? 'Mi canción' : fresh ? 'Estoy escuchando' : `Estuve escuchando, ${ago(c.t)}`), h('b', {}, c ? c.titulo : 'Todavía no elijo una'), c?.artista && h('small', {}, c.artista)),
+    h('div', {}, h('span', { className: 'meta' }, 'para ti'), h('b', {}, c ? c.titulo : 'Todavía no elijo una'), c?.artista && h('small', {}, c.artista)),
     fresh && h('span', { className: 'bars', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i')), h('button', { className: 'x', ariaLabel: 'Elegir mi canción', onclick: pickSong }, icon('plus')));
 }
 const plain = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
