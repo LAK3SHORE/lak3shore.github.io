@@ -65,7 +65,7 @@ function open(title, ...body) {
 }
 sheet.addEventListener('close', () => { document.body.append(toastBox); sheet.replaceChildren(); });
 sheet.addEventListener('click', e => { if (e.target === sheet && !sheet.querySelector('form')) sheet.close(); });
-const field = (label, el, hint) => h('label', { className: 'f' }, h('span', {}, label), el, hint && h('small', {}, hint));
+const field = (label, el, hint) => h('label', { className: 'f' }, label && h('span', {}, label), el, hint && h('small', {}, hint));
 // Remembers unsent text on this phone in case the app closes.
 function draft(key, el) { el.value = ls.get('d:' + key) || ''; el.addEventListener('input', () => ls.set('d:' + key, el.value || null)); return el; }
 function form(button, run, ...body) {
@@ -204,7 +204,7 @@ function writeNote() {
 }
 
 // ---- Listas
-const TABS = { deseos: ['Cosas por hacer', 'Un lugar, un plan, un antojo'], pelis: ['Pelis', 'Una película'], series: ['Series', 'Una serie'] };
+const TABS = { deseos: ['Cosas por hacer', ''], pelis: ['Pelis', 'Una película'], series: ['Series', 'Una serie'] };
 function lists() {
   const items = db.listas.filter(x => x.lista === tab).sort((a, b) => !!a.hecho - !!b.hecho || b.t - a.t);
   return [top_('Listas', 'listas'), h('div', { className: 'tabs' }, Object.entries(TABS).map(([k, v]) => h('button', { 'aria-pressed': String(k === tab), onclick: () => { tab = k; draw(); } }, h('span', {}, v[0])))),
@@ -214,7 +214,7 @@ function lists() {
       h('button', { className: 'x', ariaLabel: `Quitar ${x.texto}`, onclick: () => open('¿Quitar de la lista?', h('p', { style: 'margin-bottom:16px' }, x.texto), h('div', { className: 'stack' }, h('button', { className: 'pri', onclick: async () => { if (await save('Lista', drop('listas', x.id), 'Quitado')) sheet.close(); } }, 'Quitar'))) }, icon('x'))))) : empty('listas', { deseos: 'Todavía no hay nada.', pelis: 'Todavía no hay pelis.', series: 'Todavía no hay series.' }[tab])];
 }
 function writeWish() {
-  const x = draft('lista', h('input', { maxLength: 140 })), id = newId(), k = tab;
+  const x = draft('lista', h('input', { maxLength: 140, ariaLabel: TABS[tab][1] || TABS[tab][0] })), id = newId(), k = tab;
   open(`Agregar a ${TABS[k][0].toLowerCase()}`, form('Agregar', async () => { if (!x.value.trim()) return 'Escribe algo primero.'; const ok = await save('Lista', add('listas', { id, t: Date.now(), de: me, lista: k, texto: x.value.trim() }), 'Agregado'); if (ok) ls.set('d:lista'); return ok; }, field(TABS[k][1], x)));
 }
 
