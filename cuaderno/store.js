@@ -70,6 +70,16 @@ class GitHub {
       catch (e) { if (e.kind !== 'conflict' || i > 4) throw e; await new Promise(k => setTimeout(k, 400 * (i + 1))); }
     }
   }
+  // Changes another small JSON file of the notebook, always on its newest copy.
+  async edit(path, what, fn) {
+    for (let i = 0; ; i++) {
+      let sha, d = {};
+      try { const j = await (await this.call(`/contents/${path}?ref=${CFG.branch}`)).json(); sha = j.sha; d = JSON.parse(dec.decode(unb64(j.content.replace(/\n/g, '')))); } catch (e) { if (e.kind !== 'missing') throw e; }
+      fn(d);
+      try { await this.put(path, { message: what, sha, content: b64(enc.encode(JSON.stringify(d, null, 1))) }); return d; }
+      catch (e) { if (e.kind !== 'conflict' || i > 4) throw e; await new Promise(k => setTimeout(k, 300 * (i + 1) + Math.random() * 300)); }
+    }
+  }
   photos() { return [...this.files.keys()].filter(p => /^photos\/.+\.(jpe?g|png|webp|gif|heic)$/i.test(p)); }
   url(path) {
     const sha = this.files.get(path); if (!sha) return Promise.reject(new Fail('missing'));

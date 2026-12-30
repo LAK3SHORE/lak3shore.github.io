@@ -21,7 +21,7 @@ function h(tag, props = {}, ...kids) {
 }
 const ICON = {
   mix: 'M2 5h4l8 10h4M2 15h4l2-2.500M12 7.500 14 5h4M15.500 2.500 18 5l-2.500 2.500M15.500 12.500 18 15l-2.500 2.500', plus: 'M10 4v12M4 10h12',
-  go: 'M7 13l6-6M8 7h5v5', x: 'M5 5l10 10M15 5 5 15', back: 'M12 5l-5 5 5 5', next: 'M8 5l5 5-5 5', cal: 'M3 5h14v12H3zM3 9h14M7 3v4M13 3v4', note: 'M7.500 15.500V5l8-1.500v10M7.500 15.500a2.200 2.200 0 1 1-4.400 0 2.200 2.200 0 0 1 4.400 0zM15.500 13.500a2.200 2.200 0 1 1-4.400 0 2.200 2.200 0 0 1 4.400 0z', gear: 'M3 6h8M15 6h2M3 14h2M9 14h8M13 4v4M7 12v4',
+  go: 'M7 13l6-6M8 7h5v5', x: 'M5 5l10 10M15 5 5 15', back: 'M12 5l-5 5 5 5', next: 'M8 5l5 5-5 5', bell: 'M4 14h12l-1.500-2.500V9a4.500 4.500 0 0 0-9 0v2.500zM8.500 16.800h3', cal: 'M3 5h14v12H3zM3 9h14M7 3v4M13 3v4', note: 'M7.500 15.500V5l8-1.500v10M7.500 15.500a2.200 2.200 0 1 1-4.400 0 2.200 2.200 0 0 1 4.400 0zM15.500 13.500a2.200 2.200 0 1 1-4.400 0 2.200 2.200 0 0 1 4.400 0z', gear: 'M3 6h8M15 6h2M3 14h2M9 14h8M13 4v4M7 12v4',
 };
 function icon(n) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path');
@@ -164,6 +164,7 @@ function home() {
   const mood = db.animo[0], note = db.notas.find(n => !n.cuando), dp = db.daily[0], count = c => { const f = [...c.fechas].sort().pop(); return f ? String(since(f)) : '?'; };
   return [
     h('header', { className: 'home' }, stk('titulo'), h('h1', {}, db.titulo)),
+    bellCard(),
     h('section', { className: 'photos' + (left < 0 ? ' solo' : '') },
       h('div', { className: 'card pola' }, pic, h('div', { className: 'row' }, h('button', { onclick: shuffle, ariaLabel: 'Otra foto' }, icon('mix')), h('button', { onclick: addPhotos, ariaLabel: 'Agregar fotos' }, icon('plus')))),
       left >= 0 && h('div', { className: 'next' }, left ? ['Nos vemos en', h('b', {}, String(left)), h('span', { className: 'hl' }, left === 1 ? 'día' : 'días'), h('p', { style: 'font-size:15px;margin-top:2px' }, nice(nx.fecha).replace(/ de \d{4}$/, ''))] : ['Por fin', h('p', { className: 'pen', style: 'font-size:44px;line-height:.9;margin-top:6px' }, '¡hoy nos vemos!')]),
@@ -177,7 +178,7 @@ function home() {
     h('section', { className: 'card count' }, db.contadores.map(c => h('button', { onclick: () => counter(c.id) }, h('b', { className: 'hl', c: `var(--${c.c})` }, count(c)), c.texto))),
     db.ramo && h('button', { className: 'flores', ariaLabel: 'Ver el ramo de flores', onclick: () => Ramo.show(db.ramo) }, Ramo.preview()),
     h('button', { className: 'note', onclick: () => go('notitas') }, h('span', {}, h('span', { className: 'pen clip' }, note ? note.texto || (note.de === me ? 'Me dejaste una foto.' : 'Te dejé una foto.') : 'Todavía no hay notitas.'), h('small', {}, note ? `${name(note.de)}, ${ago(note.t)}` : 'Escribir una')), stk('nota')),
-    h('div', { className: 'row', style: 'margin-top:6px;justify-content:space-between' }, h('button', { onclick: nextVisit }, nx.fecha && left >= 0 ? 'Cambiar próxima fecha' : 'Poner próxima fecha'), me === 'el' && h('button', { onclick: settings }, icon('gear'), 'Ajustes')),
+    h('div', { className: 'row', style: 'margin-top:6px;justify-content:space-between' }, h('button', { onclick: nextVisit }, nx.fecha && left >= 0 ? 'Cambiar próxima fecha' : 'Poner próxima fecha'), bellReady() && h('button', { onclick: bell }, icon('bell'), 'Avisos'), me === 'el' && h('button', { onclick: settings }, icon('gear'), 'Ajustes')),
   ];
 }
 function tank() { location.href = 'tanque.html'; }
@@ -382,6 +383,47 @@ function writeDaily() {
   }, field('Link del post', l), field('¿Por qué te hizo pensar en mí?', x), p));
 }
 
+// ---- Avisos (notifications). They show up once the sender is running: it leaves a file in the notebook.
+const PHONES = 'data/avisos.json', canPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const bellReady = () => !CFG.demo && !!store.files?.has('data/avisos-estado.json');
+const bellOn = () => canPush && Notification.permission === 'granted' && !!ls.get('avisos');
+const keyBytes = () => Uint8Array.from(atob(CFG.avisos.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const worker = async () => { const r = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready; return r; };
+const signPhone = (s, test) => store.edit(PHONES, 'Avisos: teléfonos', d => {
+  const { endpoint, keys } = s.toJSON(), old = ls.get('avisos'); d.telefonos ??= [];
+  d.telefonos = d.telefonos.filter(x => x.endpoint !== endpoint && x.endpoint !== old); d.telefonos.push({ de: me, t: Date.now(), endpoint, keys, ...(test && { prueba: true }) });
+}).then(() => { ls.set('avisos', s.endpoint); ls.set('avisos-de', me); });
+const subscribe = async () => { const r = await worker(); return await r.pushManager.getSubscription() || r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes() }); };
+async function bellStart() {
+  const ask = Notification.requestPermission();   // iPhone only shows its question if this comes right after the tap
+  if (await ask !== 'granted') return Notification.permission === 'denied' ? 'Quedaron bloqueados. Se cambian en Configuración, Notificaciones, Cuaderno.' : 'Falta tocar "Permitir".';
+  await signPhone(await subscribe(), true); return true;
+}
+function bell() {
+  const what = me === 'ella' ? ['Te aviso cuando te deje una notita, un post, un daily o una canción.', 'También te recuerdo tu agenda, y decirme cómo te sientes.'] : ['Te aviso cuando te deje una notita, un post, un daily o una canción, y cuando anote cómo me siento.', 'También lo que apunte en mi agenda.'];
+  const text = what.map(t => h('p', { style: 'margin-bottom:10px' }, t));
+  if (!canPush) return open('Avisos', text, h('p', {}, 'Para activarlos, abre el cuaderno desde su ícono en la pantalla de inicio.'));
+  if (!bellOn()) return open('Avisos', text, form('Activar', async () => { const r = await bellStart(); if (r === true) { draw(); toast('Listo. En un minuto llega el primero'); } return r; }));
+  open('Avisos', text, h('p', { style: 'margin-bottom:16px' }, h('b', {}, 'Están activados en este teléfono.')),
+    form('Mandar uno de prueba', async () => { await signPhone(await subscribe(), true); toast('Llega en un minuto'); return true; }),
+    h('p', { className: 'link', style: 'margin-top:10px' }, del('Desactivar', async () => {
+      try { const s = await (await worker()).pushManager.getSubscription(), at = ls.get('avisos'); await store.edit(PHONES, 'Avisos: teléfonos', d => { d.telefonos = (d.telefonos || []).filter(x => x.endpoint !== at); }); await s?.unsubscribe(); ls.set('avisos'); sheet.close(); draw(); toast('Desactivados'); }
+      catch (e) { if (!e.kind) console.error(e); toast(why(e)); }
+    })));
+}
+const bellCard = () => bellReady() && canPush && !bellOn() && Notification.permission !== 'denied' && !ls.get('avisos-no') && h('div', { className: 'card bell' }, h('button', { onclick: bell }, icon('bell'), h('span', {}, '¿Te aviso cuando haya algo nuevo?')), h('button', { className: 'x', ariaLabel: 'Ahora no', onclick: () => { ls.set('avisos-no', '1'); draw(); } }, icon('x')));
+// The phone can change its address, or its owner: tell the sender.
+async function bellCheck() {
+  if (CFG.demo || !bellOn()) return;
+  try { const s = await subscribe(); if (s.endpoint !== ls.get('avisos') || ls.get('avisos-de') !== me) await signPhone(s); } catch {}
+}
+// Opens what a notification talks about.
+function visit(ir) {
+  if (!db || !me) return; if (sheet.open) { if (sheet.querySelector('form')) return; sheet.close(); }
+  go(PAGES[ir] && ir !== 'post' ? ir : 'inicio'); if (ir === 'sentir' && me === 'ella') moodSheet();
+}
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async e => { if (!e.data?.ir) return; await refresh(); visit(e.data.ir); });
+
 // ---- Ajustes
 function settings() {
   const a = h('input', { value: db.nombres.el, maxLength: 24 }), b = h('input', { value: db.nombres.ella, maxLength: 24 }), t = h('input', { value: db.titulo, maxLength: 90 });
@@ -405,7 +447,8 @@ async function enter(token) {
     if (kept && me) return toast('Sin conexión. Ves lo último que se guardó.');
     return gate(h('h1', {}, 'No se pudo abrir'), h('p', {}, why(e).replace(' No se guardó nada.', '')), h('button', { className: 'pri', onclick: () => enter(token) }, 'Intentar otra vez'));
   }
-  me ? draw() : who();
+  if (!me) return who(); draw(); bellCheck();
+  const ir = location.hash.match(/^#ir=(\w+)$/)?.[1]; if (ir) { history.replaceState(null, '', location.pathname); visit(ir); }
 }
 async function lockedKey() { const r = await fetch('llave.json', { cache: 'no-store' }).catch(() => null); if (!r) throw new Fail('net'); if (r.status === 404) return null; if (!r.ok) throw new Fail('net'); return r.text(); }
 function ask(msg) {

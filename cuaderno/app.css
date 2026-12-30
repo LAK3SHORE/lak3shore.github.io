@@ -144,3 +144,5 @@ span.cover,img.cover{width:66px;height:66px;flex:none;object-fit:cover;backgroun
 .found{display:grid;margin-top:12px}.found.off{opacity:.5;pointer-events:none}.found>button:not(.link){display:grid;grid-template-columns:52px minmax(0,1fr);gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.found img,.found span.cover{width:52px;height:52px;border-radius:4px;object-fit:cover;background:#EFE6FA}.found b,.found small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.found b{font-weight:600}
 .mine{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:8px}.mine button{min-height:44px;color:var(--soft);font-size:14px;flex:none}
 @media(prefers-reduced-motion:reduce){.bars i{transform:scaleY(.6)}}
+
+.bell{display:flex;margin-top:10px;align-items:center;padding:4px 6px 4px 14px;margin-bottom:14px}.bell>button:first-child{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;text-align:left}
