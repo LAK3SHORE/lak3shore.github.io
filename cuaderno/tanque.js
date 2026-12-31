@@ -189,7 +189,7 @@ function fill(i) {                                          // put one tank on t
   clutch = t.clutch ? newClutch(t.clutch.chosen, t.clutch.rub) : !sharks.length && hers ? newClutch() : null;
   clutchWait = 6; kitty = null; kittyIn = rnd(90, 200); man = null; pinches = 0; food = []; bubbles = []; bits = []; laser.on = false; pointer = null; knocks = []; flashUntil = 0;
   selected = hers ? sharks[0] || null : null; $('tools').hidden = !sharks.length;
-  [...$('tanks').querySelectorAll('button')].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
+  [...$('tanks').querySelectorAll('[aria-label^=tanque]')].forEach((b, k) => b.setAttribute('aria-pressed', k === i));
   setTool(hers ? 'pet' : 'laser'); flashUntil = 0; layout();
 }
 function keep() {                                           // the screen, back into the record
@@ -597,6 +597,104 @@ function drawEggs() {
   }
 }
 
+/* ---------- bottles with a message. he sends them, she opens them ---------- */
+const MAIL = 'data/botellas.json';
+const GLASS = String.raw`
+   _
+  |#|
+  / \
+ /   \
+|     |
+|     |
+|     |
+ '---'`, PAPER = `
+
+
+   .
+  ~~~
+  ~~~
+  ~~
+`;
+let mail = [], bottle = null;                               // every bottle, and the one floating now
+const readHere = () => { try { return JSON.parse(ls.get('botellas-leidas')) || {}; } catch { return {}; } };
+async function getMail() {                                  // a bottle opened without signal is told later
+  if (!gh) return showMail(CFG.demo?.botellas?.() || []);
+  try {
+    let d; try { const m = await (await gh.call(`/contents/${MAIL}?ref=${CFG.branch}`)).json(); d = await (await gh.call('/git/blobs/' + m.sha, {}, 'application/vnd.github.raw+json')).json(); } catch (e) { if (e.kind !== 'missing') throw e; }
+    showMail(d?.botellas || []); if (hers && mail.some(b => !b.abierta && readHere()[b.id])) tellRead();
+  } catch { try { showMail(JSON.parse(ls.get('botellas')) || []); } catch {} }
+}
+function showMail(list) {
+  mail = list; if (gh) ls.set('botellas', JSON.stringify(mail)); const seen = hers ? readHere() : {};
+  for (const b of mail) if (!b.abierta && seen[b.id]) b.leida = seen[b.id];
+  const next = mail.filter(b => !b.abierta && !b.leida).sort((a, b) => a.t - b.t)[0];
+  if (next?.id !== bottle?.id) bottle = next ? { id: next.id, b: next, age: 0, p: rnd(0, 6) } : null;
+  $('mail').hidden = !hers || !mail.some(b => b.abierta || b.leida);
+}
+const tellRead = () => gh?.edit(MAIL, 'Botella abierta', d => { const seen = readHere(); for (const b of d.botellas || []) if (!b.abierta && seen[b.id]) b.abierta = seen[b.id]; })
+  .then(d => { ls.set('botellas-leidas'); showMail(d.botellas || []); }).catch(() => {});
+const bottleAt = () => ({ x: W * .36 + (calm ? 0 : Math.sin(T * .23 + bottle.p) * W * .16), y: TOP + FS * 9.5 + (calm ? 0 : Math.sin(T * 1.1 + bottle.p) * 5) - (1 - Math.min(1, bottle.age / 2)) * FS * 3 });
+const onBottle = (x, y) => { if (!bottle || bottle.age < .5) return false; const p = bottleAt(); return Math.abs(x - p.x) < Math.max(34, FS * 4) && y > p.y - FS * 8 && y < p.y + FS * 5.5; };
+function drawBottle() {
+  if (!bottle) return; bottle.age += DT;
+  const { x, y } = bottleAt(), fs = FS * 1.1, tilt = calm ? 0 : Math.sin(T * .9 + bottle.p) * .16, show = Math.min(1, bottle.age);
+  const pad = s => lines(s).map(r => r.padEnd(7));
+  g.save(); g.translate(x, y); g.rotate(tilt); g.globalAlpha = show;
+  blit(sprite('glass', () => pad(GLASS), fs, '#A9DEF9', -1), 0, 0); blit(sprite('paper', () => pad(PAPER), fs, '#FFF1A1', -1), 0, 0);
+  g.restore(); g.globalAlpha = 1;
+  text(hers ? 'ábreme' : 'sin abrir', x, y - FS * 6.2, hers ? '#FFB7D5' : '#8FABD4', show * (calm || !hers ? 1 : .78 + .22 * Math.sin(T * 2.6)), Math.max(13, FS * 1.4));
+}
+const day = t => new Date(t).toLocaleDateString('es-MX', { day: 'numeric', month: 'long' });
+const el = (tag, o = {}, ...kids) => { const n = Object.assign(document.createElement(tag), o); n.append(...kids); return n; };
+let typing = 0;
+function readBottle(b) {                                    // types the message, letter by letter. a tap shows it all
+  const box = $('letterText'), done = $('closeLetter'), all_ = globalThis.Intl?.Segmenter ? [...new Intl.Segmenter('es').segment(b.texto)].map(s => s.segment) : [...b.texto];
+  clearTimeout(typing); $('letterDay').textContent = day(b.t); box.textContent = ''; box.className = 'typing'; box.setAttribute('aria-label', b.texto); done.textContent = 'cerrar';
+  const end = () => { clearTimeout(typing); i = all_.length; box.textContent = b.texto; box.className = ''; }; let i = 0;
+  const pace = clamp(14000 / all_.length, 18, 65);
+  const next = () => {
+    if (i >= all_.length) return end(); const c = all_[i++], low = box.scrollHeight - box.scrollTop - box.clientHeight < 30; box.append(c); if (low) box.scrollTop = box.scrollHeight;
+    typing = setTimeout(next, pace * (c === '\n' ? 7 : /[.!?…]/.test(c) ? 6 : /[,;:]/.test(c) ? 3 : rnd(.6, 1.4)));
+  };
+  box.onclick = end; $('letterBox').onclose = () => clearTimeout(typing); $('letterBox').showModal(); box.focus(); calm ? end() : typing = setTimeout(next, 500);
+}
+function openBottle() {
+  const { b } = bottle, p = bottleAt(); burst(p.x, p.y - FS * 3, '#A9DEF9', 16);
+  if (gh) { ls.set('botellas-leidas', JSON.stringify({ ...readHere(), [b.id]: Date.now() })); showMail(mail); tellRead(); } else { b.abierta = Date.now(); showMail(mail); }
+  readBottle(b);
+}
+function archive() {                                        // hers: every bottle she has opened, newest first
+  $('mailList').replaceChildren(...mail.filter(b => b.abierta || b.leida).sort((a, b) => b.t - a.t).map(b => el('button', { onclick: () => { $('mailBox').close(); readBottle(b); } }, el('small', { textContent: day(b.t) }), el('span', { textContent: b.texto }))));
+  $('mailBox').showModal();
+}
+function sentList() {                                       // his: what he has sent, and whether she opened it
+  $('sentList').replaceChildren(...[...mail].sort((a, b) => b.t - a.t).map(b => {
+    const drop = el('button', { textContent: 'quitar', className: 'drop' });
+    drop.onclick = async () => {
+      if (drop.textContent !== '¿seguro?') { drop.textContent = '¿seguro?'; setTimeout(() => { if (drop.isConnected && !drop.disabled) drop.textContent = 'quitar'; }, 3000); return; }
+      drop.disabled = true;
+      try { showMail((await gh.edit(MAIL, 'Quita una botella', d => { d.botellas = (d.botellas || []).filter(x => x.id !== b.id || x.abierta); })).botellas); sentList(); }
+      catch (e) { drop.disabled = false; drop.textContent = 'no se pudo'; }
+    };
+    return el('div', {}, el('small', {}, day(b.t) + (b.abierta ? ', ya la abrió' : ', sin abrir '), ...(b.abierta ? [] : [drop])), el('span', { textContent: b.texto }));
+  }));
+}
+function writeBottle() {
+  laser.on = false; const t = $('writeIn'); t.value = ls.get('borrador-botella') || ''; $('writeNote').textContent = ''; sentList(); $('writeBox').showModal(); getMail().then(sentList);
+}
+$('writeIn').oninput = () => ls.set('borrador-botella', $('writeIn').value || null);
+$('closeWrite').onclick = () => $('writeBox').close();
+$('sendBottle').onclick = async () => {
+  const texto = $('writeIn').value.trim(), go = $('sendBottle'); if (!texto) { $('writeNote').textContent = 'falta el mensaje'; return; } if (go.disabled) return;
+  go.disabled = true; go.textContent = 'mandando…'; $('writeNote').textContent = ''; const b = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t: Date.now(), texto };
+  try {
+    const d = await gh.edit(MAIL, 'Manda una botella', d => { d.botellas ??= []; if (!d.botellas.some(x => x.id === b.id)) d.botellas.push(b); });
+    ls.set('borrador-botella'); showMail(d.botellas); $('writeBox').close(); say('listo. la ve la próxima vez que entre');
+  } catch (e) { $('writeNote').textContent = e.kind === 'net' ? 'sin conexión. no se mandó, tu texto sigue aquí' : 'no se pudo mandar. tu texto sigue aquí'; }
+  go.disabled = false; go.textContent = 'mandar';
+};
+$('mail').onclick = archive; $('closeMail').onclick = () => $('mailBox').close(); $('closeLetter').onclick = () => $('letterBox').close();
+
 /* ---------- toys and bits ---------- */
 function bit(s, x, y, color, vy = -20, life = 1, vx = 0) { if (bits.length < 140) bits.push({ s, x, y, color, vx, vy, life, max: life }); }
 function burst(x, y, color, n) { for (let i = 0; i < n; i++) { const a = rnd(0, 6.28), v = rnd(20, 95); bit(pick(['*', '.', '+', '°', "'"]), x, y, color, Math.sin(a) * v, rnd(.5, 1.3), Math.cos(a) * v); } }
@@ -695,6 +793,7 @@ function draw() {
     text('+', laser.x, laser.y, '#FF6F9F', 1, FS * 2.4);
     for (let i = 0; i < 4; i++) text('.', laser.x + Math.cos(T * 5 + i * 1.57) * 15, laser.y + Math.sin(T * 5 + i * 1.57) * 15, '#FF6F9F', .8);
   }
+  drawBottle();
   for (const p of bits) text(p.s, p.x, p.y, p.color, Math.min(1, p.life / p.max * 1.6), FS * 1.25);
 }
 
@@ -720,7 +819,7 @@ function words() {
   if (s !== shown) { $('status').textContent = shown = s; }
   $('status').className = named ? 'named' : ''; $('status').tabIndex = named ? 0 : -1;
   const m = Math.ceil(phaseLeft), c = Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0');
-  const n = sharks.length + '/' + fits() + (W > 340 ? ' tiburones' : ''); if ($('count').textContent !== n) $('count').textContent = n;
+  const n = sharks.length + '/' + fits(); if ($('count').textContent !== n) $('count').textContent = n;
   if ($('clock').textContent !== c) $('clock').textContent = c;
 }
 function askName(s) {
@@ -746,6 +845,7 @@ cv.addEventListener('pointerdown', e => {
   if (y > H - $('bottom').offsetHeight) return;
   const p = pointer = { id: e.pointerId, x, y, kind: '', t: performance.now() };
   try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+  if (onBottle(x, y)) { if (hers) p.kind = 'bottle'; else say('todavía no la abre'); return; }      // hers opens when the finger lifts
   const egg = hers ? eggAt(x, y) : -1;
   if (egg >= 0) {
     if (clutch.chosen < 0) { clutch.chosen = egg; clutch.gone = 0; clutch.wob = 1; flashUntil = 0; save(); }
@@ -794,6 +894,7 @@ function lift(e) {
   if (pointer.kind === 'laser') laser.on = false;
   if (pointer.kind === 'ball' && ball) { ball.held = false; if (performance.now() - pointer.t > 120) ball.vx = ball.vy = 0; }
   if (pointer.kind === 'egg') save();
+  if (pointer.kind === 'bottle' && e.type === 'pointerup' && onBottle(e.clientX, e.clientY)) { pointer = null; return setTimeout(openBottle, 0); }
   pointer = null;
 }
 for (const t of ['pointerup', 'pointercancel', 'pointerleave']) cv.addEventListener(t, lift);
@@ -808,12 +909,12 @@ $('day').onclick = () => { if (night) setNight(false); };
 $('night').onclick = () => { if (!night) setNight(true); };
 $('status').onclick = () => { if ($('status').className === 'named' && selected) askName(selected); };
 $('help').onclick = () => {
-  const own = ['acariciar: frota un tiburón', 'comida: toca el agua', 'láser: mantén y arrastra', 'burbuja: toca para soplar una, tócala para poncharla', 'pelota: agárrala y lánzala', 'la comida, las caricias y los juegos los hacen crecer. cuando todos crecen un poco, llegan huevos nuevos.', 'en el tanque 1 caben 5. en los otros, 4.', 'toca su nombre para cambiarlo.', ...(all?.nota || [])];
-  const his = ['láser: mantén y arrastra', 'pelota: agárrala y lánzala', 'toca un tiburón para ver quién es.', 'aquí yo los cuido. tú solo juegas con ellos.'];
+  const own = ['acariciar: frota un tiburón', 'comida: toca el agua', 'láser: mantén y arrastra', 'burbuja: toca para soplar una, tócala para poncharla', 'pelota: agárrala y lánzala', 'la comida, las caricias y los juegos los hacen crecer. cuando todos crecen un poco, llegan huevos nuevos.', 'en el tanque 1 caben 5. en los otros, 4.', 'toca su nombre para cambiarlo.', 'las botellas que ya abriste se guardan en "botellas".', ...(all?.nota || [])];
+  const his = ['láser: mantén y arrastra', 'pelota: agárrala y lánzala', 'toca un tiburón para ver quién es.', 'botella: escribe un mensaje y lo encuentro flotando la próxima vez que entre.', 'aquí yo los cuido. tú solo juegas con ellos.'];
   $('helpText').replaceChildren(...(hers ? own : his).map(t => Object.assign(document.createElement('p'), { textContent: t }))); $('helpBox').showModal();
 };
 $('closeHelp').onclick = () => $('helpBox').close();
-[...$('tanks').querySelectorAll('button')].forEach((b, i) => { b.onclick = () => { if (!all || i === now_) return; if (hers) save(false); fill(i); }; });
+[...$('tanks').querySelectorAll('[aria-label^=tanque]')].forEach((b, i) => { b.onclick = () => { if (!all || i === now_) return; if (hers) save(false); fill(i); }; });
 $('home').onclick = async () => { if (dirty || sending) { $('home').textContent = 'guardando…'; await Promise.race([Promise.resolve(sending).then(() => send()), new Promise(k => setTimeout(k, 4000))]); } location.href = './'; };
 
 /* ---------- loop ---------- */
@@ -832,7 +933,11 @@ function loop(now) {
 }
 function start() {
   night = !!all.night; phaseLeft = clamp(+all.phaseLeft || PHASE_SECONDS, 1, PHASE_SECONDS); dark = night ? 1 : 0; sentAt = 0;
-  if (!hers) for (const b of [...$('tools').children]) if (!['laser', 'ball'].includes(b.dataset.tool)) b.remove();
+  if (!hers) {
+    for (const b of [...$('tools').children]) if (!['laser', 'ball'].includes(b.dataset.tool)) b.remove();
+    if (gh) $('tools').append(el('button', { onclick: writeBottle }, el('b', { textContent: '[~]=' }), 'botella'));
+  }
+  getMail();
   showPhase(); fill(0); if (!hers) say('yo los cuido. tú juega con ellos', 4);
   addEventListener('resize', layout); document.fonts?.ready.then(() => cache.clear());
   requestAnimationFrame(t => { last = t; loop(t); });
@@ -840,7 +945,7 @@ function start() {
 const leave = () => { if (!hers || !all) return; save(false); if (!sending) send(true); };
 addEventListener('pagehide', leave);
 document.addEventListener('visibilitychange', async () => {
-  if (document.hidden) return leave(); if (!all || !gh || dirty || sending) return;
+  if (document.hidden) return leave(); if (!all || !gh) return; getMail(); if (dirty || sending) return;
   try { const d = await fetchTank(); if (d.sha !== sha && !dirty) { sha = d.sha; all = d.all; fill(now_); } } catch {}   // someone else, or another device of hers, saved meanwhile
 });
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });

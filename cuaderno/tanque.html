@@ -13,14 +13,14 @@
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="tanque.css?v=7">
+<link rel="stylesheet" href="tanque.css?v=8">
 </head>
 <body>
 <canvas id="c" role="img" aria-label="Un tanque dibujado con letras, con tiburones pequeños nadando"></canvas>
 
 <div id="top">
   <div><button id="home">&lt;- volver a casa</button><button id="day" aria-pressed="true">día</button><button id="night" aria-pressed="false">noche</button><span id="clock"></span><button id="help" aria-label="cómo funciona">(?)</button></div>
-  <div id="tanks"><span>tanque</span><button aria-pressed="true" aria-label="tanque 1">[1]</button><button aria-label="tanque 2">[2]</button><button aria-label="tanque 3">[3]</button><button aria-label="tanque 4">[4]</button><span id="count"></span></div>
+  <div id="tanks"><span>tanque</span><button aria-pressed="true" aria-label="tanque 1">[1]</button><button aria-label="tanque 2">[2]</button><button aria-label="tanque 3">[3]</button><button aria-label="tanque 4">[4]</button><button id="mail" hidden>botellas</button><span id="count"></span></div>
 </div>
 
 <div id="bottom">
@@ -48,8 +48,28 @@
   <div class="row"><span></span><button id="closeHelp">cerrar</button></div>
 </dialog>
 
-<script src="config.js?v=7"></script>
-<script src="store.js?v=7"></script>
-<script src="tanque.js?v=7"></script>
+<dialog id="letterBox">
+  <small id="letterDay"></small>
+  <div id="letterText" role="document" tabindex="-1"></div>
+  <div class="row"><span></span><button id="closeLetter">cerrar</button></div>
+</dialog>
+
+<dialog id="mailBox">
+  <h2>botellas</h2>
+  <div id="mailList" class="mails"></div>
+  <div class="row"><span></span><button id="closeMail">cerrar</button></div>
+</dialog>
+
+<dialog id="writeBox">
+  <h2>mensaje en una botella</h2>
+  <textarea id="writeIn" maxlength="1500" rows="5" aria-label="mensaje"></textarea>
+  <p id="writeNote" role="status"></p>
+  <div class="row"><button id="closeWrite">cerrar</button><button id="sendBottle">mandar</button></div>
+  <div id="sentList" class="mails"></div>
+</dialog>
+
+<script src="config.js?v=8"></script>
+<script src="store.js?v=8"></script>
+<script src="tanque.js?v=8"></script>
 </body>
 </html>
