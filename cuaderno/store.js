@@ -111,5 +111,24 @@ async function wipe() {
   try { for (const k of Object.keys(localStorage)) if (k.startsWith('cuaderno:')) localStorage.removeItem(k); } catch {}
   try { await caches.delete('cuaderno-img'); } catch {}
 }
-window.Store = { ls, lock, unlock, tidy, GitHub, Trial, Fail, wipe };
+// Notices a new version by itself and loads it, but only at a quiet moment: nothing open, nothing half written,
+// and either just back from another app or a minute without touching the screen.
+const OWN = document.currentScript?.src.match(/[?&]v=(\d+)/)?.[1];
+function keepFresh(free, reload) {
+  let next = null, touched = 0, seen = Date.now(), asked = 0;
+  for (const t of ['pointerdown', 'keydown', 'scroll']) addEventListener(t, () => { touched = Date.now(); }, { passive: true, capture: true });
+  const renew = () => {
+    const f = document.activeElement, writing = f && /^(INPUT|TEXTAREA)$/.test(f.tagName) && f.value;
+    if (!next || document.hidden || writing || !(touched < seen || Date.now() - touched > 60000) || !free()) return;
+    if (ls.get('version') === next) return; ls.set('version', next); reload();          // one try per version, so it can never loop
+  };
+  const look = async () => {
+    if (document.hidden || Date.now() - asked < 20000) return; asked = Date.now();
+    try { const r = await fetch(location.pathname, { cache: 'no-cache' }), v = r.ok && (await r.text()).match(/store\.js\?v=(\d+)/)?.[1]; if (v && +v > +OWN) { next = v; renew(); } } catch {}
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { seen = Date.now(); next ? renew() : look(); } });
+  setInterval(() => next ? renew() : look(), 60000); look();
+}
+
+window.Store = { keepFresh, ls, lock, unlock, tidy, GitHub, Trial, Fail, wipe };
 })();

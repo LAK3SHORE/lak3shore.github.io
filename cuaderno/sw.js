@@ -1,11 +1,12 @@
 // Keeps a copy of the empty app so that it opens without signal. Never touches private data.
-const C = 'cuaderno-app-8';
+const C = 'cuaderno-app-9';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(n => n.startsWith('cuaderno-app-') && n !== C).map(n => caches.delete(n)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(fetch(e.request).then(r => {
+  // no-cache: always asks the site whether there is something newer
+  e.respondWith(fetch(new Request(e.request.url, { cache: 'no-cache', credentials: 'same-origin' })).then(r => {
     if (r.ok) { const k = r.clone(); caches.open(C).then(c => c.put(e.request, k)); }
     return r;
   }).catch(() => caches.match(e.request).then(r => r || Response.error())));

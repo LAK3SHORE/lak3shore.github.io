@@ -479,6 +479,7 @@ async function refresh() {
   try { await store.load(); await store.list(); if (!busy && JSON.stringify(store.db) !== before) { db = store.db; if (!sheet.open) draw(); } } catch (e) { if (e.kind === 'key') { ls.set('token'); ask('La llave cambió. Escribe la contraseña otra vez.'); } } finally { asleep = false; }
 }
 document.addEventListener('visibilitychange', refresh); setInterval(refresh, 60000);
+if (!CFG.demo) Store.keepFresh(() => !busy && !asleep && !document.querySelector('dialog[open]'), () => { if (me && db && page !== 'inicio') history.replaceState(null, '', '#ir=' + (page === 'post' ? 'blog' : page)); location.reload(); });
 
 (async () => {
   if (CFG.demo) { store = new Store.Trial(); db = store.db; return me ? draw() : who(); }

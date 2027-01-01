@@ -950,3 +950,4 @@ document.addEventListener('visibilitychange', async () => {
 });
 addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
 open_();
+if (!CFG.demo) Store.keepFresh(() => all && !pointer && !sending && !document.querySelector('dialog[open]'), () => location.reload());
