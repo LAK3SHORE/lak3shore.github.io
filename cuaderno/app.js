@@ -321,7 +321,7 @@ function writeNote(n) {
 }
 
 // ---- Listas
-const TABS = { deseos: ['Cosas por hacer', ''], pelis: ['Pelis', 'Una película'], series: ['Series', 'Una serie'] };
+const TABS = { deseos: ['Bucket list', ''], pelis: ['Pelis', 'Una película'], series: ['Series', 'Una serie'] };
 function lists() {
   const items = db.listas.filter(x => x.lista === tab).sort((a, b) => !!a.hecho - !!b.hecho || b.t - a.t);
   return [top_('Listas', 'listas'), h('div', { className: 'tabs' }, Object.entries(TABS).map(([k, v]) => h('button', { 'aria-pressed': String(k === tab), onclick: () => { tab = k; draw(); } }, h('span', {}, v[0])))),
