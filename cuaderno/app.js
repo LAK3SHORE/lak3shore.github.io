@@ -21,7 +21,7 @@ function h(tag, props = {}, ...kids) {
 }
 const ICON = {
   mix: 'M2 5h4l8 10h4M2 15h4l2-2.500M12 7.500 14 5h4M15.500 2.500 18 5l-2.500 2.500M15.500 12.500 18 15l-2.500 2.500', plus: 'M10 4v12M4 10h12',
-  go: 'M7 13l6-6M8 7h5v5', x: 'M5 5l10 10M15 5 5 15', back: 'M12 5l-5 5 5 5', next: 'M8 5l5 5-5 5', bell: 'M4 14h12l-1.500-2.500V9a4.500 4.500 0 0 0-9 0v2.500zM8.500 16.800h3', cal: 'M3 5h14v12H3zM3 9h14M7 3v4M13 3v4', note: 'M7.500 15.500V5l8-1.500v10M7.500 15.500a2.200 2.200 0 1 1-4.400 0 2.200 2.200 0 0 1 4.400 0zM15.500 13.500a2.200 2.200 0 1 1-4.400 0 2.200 2.200 0 0 1 4.400 0z', gear: 'M3 6h8M15 6h2M3 14h2M9 14h8M13 4v4M7 12v4',
+  go: 'M7 13l6-6M8 7h5v5', x: 'M5 5l10 10M15 5 5 15', back: 'M12 5l-5 5 5 5', next: 'M8 5l5 5-5 5', minus: 'M5 10h10', size: 'M12 4h4v4M16 4l-5 5M8 16H4v-4M4 16l5-5', board: 'M4 4h5v5H4zM11 4h5v5h-5zM4 11h5v5H4zM13.500 11v5M11 13.500h5', bell: 'M4 14h12l-1.500-2.500V9a4.500 4.500 0 0 0-9 0v2.500zM8.500 16.800h3', cal: 'M3 5h14v12H3zM3 9h14M7 3v4M13 3v4', note: 'M7.500 15.500V5l8-1.500v10M7.500 15.500a2.200 2.200 0 1 1-4.400 0 2.200 2.200 0 0 1 4.400 0zM15.500 13.500a2.200 2.200 0 1 1-4.400 0 2.200 2.200 0 0 1 4.400 0z', gear: 'M3 6h8M15 6h2M3 14h2M9 14h8M13 4v4M7 12v4',
 };
 function icon(n) {
   const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS(s.namespaceURI, 'path');
@@ -143,7 +143,7 @@ function draw() {
   $('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.documentElement).getPropertyValue('--page').trim());
   if (WATCH[page]) ls.set('seen:' + page, String(newest(WATCH[page])));
   app.replaceChildren(...PAGES[page][1]().flat(9).filter(Boolean));
-  nav.hidden = false;
+  nav.hidden = !!edit;
   nav.replaceChildren(...['inicio', 'blog', 'notitas', 'listas', 'agenda'].map(p => {
     const fresh = WATCH[p] && p !== page && newest(WATCH[p]) > Number(ls.get('seen:' + p) || 0);
     return h('button', { 'aria-current': p === own ? 'page' : null, onclick: () => go(p) }, h('span', {}, PAGES[p][0]), fresh && h('i', { title: 'Hay algo nuevo', role: 'img', ariaLabel: 'Hay algo nuevo' }));
@@ -151,35 +151,147 @@ function draw() {
   const f = { blog: ['Nuevo post', () => writePost()], notitas: ['Nueva notita', () => writeNote()], listas: ['Agregar', () => writeWish()], agenda: me === 'ella' && ['Agregar', () => writeTask()], animo: me === 'ella' && ['¿Cómo te sientes?', moodSheet], daily: ['Nuevo daily post', writeDaily] }[page];
   fab.replaceChildren(...(f ? [h('button', { className: 'pri plus', ariaLabel: f[0], onclick: f[1] }, icon('plus'))] : []));
 }
-function go(p) { page = p; draw(); scrollTo(0, 0); }
+function go(p) { edit = null; page = p; draw(); scrollTo(0, 0); }
 const top_ = (title, slot, sub) => h('header', { className: 'top' }, h('div', {}, h('h1', {}, title), sub && h('p', { className: 'meta', style: 'margin-top:8px' }, sub)), stk(slot));
 const empty = (slot, text) => h('div', { className: 'empty' }, stk(slot), h('p', {}, text));
 const back = (p, t) => h('button', { className: 'link', onclick: () => go(p) }, icon('back'), t);
 
-// ---- Inicio
-function home() {
-  const ps = store.photos(); if (!photo || !ps.includes(photo)) photo = ps[Math.floor(Math.random() * ps.length)];
-  const nx = db.proxima, left = nx.ver && nx.fecha ? -since(nx.fecha) : -1, pic = img(photo, { className: 'pic', alt: photo ? 'Una foto de nosotros, elegida al azar' : '' });
-  const shuffle = () => { const p = store.photos().filter(x => x !== photo); if (!p.length) return toast('Agrega más fotos para cambiarla'); photo = p[Math.floor(Math.random() * p.length)]; store.url(photo).then(u => { pic.src = u; }, e => toast(why(e))); };
-  const mood = db.animo[0], note = db.notas.find(n => !n.cuando), dp = db.daily[0], count = c => { const f = [...c.fechas].sort().pop(); return f ? String(since(f)) : '?'; };
-  return [
-    h('header', { className: 'home' }, stk('titulo'), h('h1', {}, db.titulo)),
-    bellCard(),
-    h('section', { className: 'photos' + (left < 0 ? ' solo' : '') },
-      h('div', { className: 'card pola' }, pic, h('div', { className: 'row' }, h('button', { onclick: shuffle, ariaLabel: 'Otra foto' }, icon('mix')), h('button', { onclick: addPhotos, ariaLabel: 'Agregar fotos' }, icon('plus')))),
-      left >= 0 && h('div', { className: 'next' }, left ? ['Nos vemos en', h('b', {}, String(left)), h('span', { className: 'hl' }, left === 1 ? 'día' : 'días'), h('p', { style: 'font-size:15px;margin-top:2px' }, nice(nx.fecha).replace(/ de \d{4}$/, ''))] : ['Por fin', h('p', { className: 'pen', style: 'font-size:44px;line-height:.9;margin-top:6px' }, '¡hoy nos vemos!')]),
-      h('button', { className: 'shark', onclick: tank }, stk('principal'), h('span', {}, 'tiburones'))),
-    h('button', { className: 'card daily', onclick: () => go('daily') }, dp?.foto ? img(dp.foto, { className: 'cap' }) : h('span', { className: 'cap' }, stk('daily')), h('span', {}, h('b', {}, 'Daily post'), h('span', { className: 'pen clip', style: 'font-size:24px;-webkit-line-clamp:2' }, dp ? dp.texto || dp.sitio || 'Una captura' : 'Todavía no hay ninguno.'), dp && h('small', {}, `${name(dp.de)}, ${ago(dp.t)}`)), icon('go')),
-    h('div', { className: 'card mood' }, h('button', { onclick: () => me === 'ella' ? moodSheet() : calendar() }, mood && face(mood.texto),
+// ---- Inicio: a board of cards. Each person keeps their own order, sizes and choice of cards.
+const SIZE = { c: 'pequeña', a: 'grande' };
+const empty2 = t => h('span', { className: 'meta' }, t), mark = (t, c) => h('b', { className: 'hl ttl', c: `var(--${c})` }, t);
+const daysLeft = () => { const n = db.proxima; return n.ver && n.fecha ? -since(n.fecha) : -1; };
+const turn = (what, run) => h('button', { className: 'x turn', ariaLabel: what, onclick: run }, icon('next'));
+const mine = () => db.inicio?.[me] || {};
+const CARDS = {
+  foto: ['Fotos', 'morado', z => {
+    const ps = store.photos(); if (!photo || !ps.includes(photo)) photo = ps[Math.floor(Math.random() * ps.length)];
+    const pic = img(photo, { className: 'pic', alt: photo ? 'Una foto de nosotros, elegida al azar' : '' });
+    const shuffle = () => { const p = store.photos().filter(x => x !== photo); if (!p.length) return toast('Agrega más fotos para cambiarla'); photo = p[Math.floor(Math.random() * p.length)]; store.url(photo).then(u => { pic.src = u; }, e => toast(why(e))); };
+    return z === 'c' ? h('button', { className: 'card snapc', ariaLabel: 'Otra foto', onclick: shuffle }, pic)
+      : h('div', { className: 'card pola' }, pic, h('div', { className: 'row' }, h('button', { onclick: shuffle, ariaLabel: 'Otra foto' }, icon('mix')), h('button', { onclick: addPhotos, ariaLabel: 'Agregar fotos' }, icon('plus'))));
+  }],
+  fija: ['Foto fija', 'morado', z => {
+    const p = store.photos().includes(mine().foto) && mine().foto;
+    return p ? h('button', { className: 'card snapc', ariaLabel: 'Ver mi foto fija', onclick: () => open('Foto fija', img(p, { alt: 'Mi foto fija', className: 'big' }), h('button', { className: 'link', onclick: choosePhoto }, 'Cambiar foto')) }, img(p, { className: 'pic', alt: 'Mi foto fija' }))
+      : h('button', { className: 'card pickc', onclick: choosePhoto }, icon('plus'), 'Elegir foto');
+  }],
+  proxima: ['Próxima fecha', 'azul', () => {
+    const left = daysLeft(); if (left < 0) return null;
+    return h('button', { className: 'card next', onclick: nextVisit }, left ? ['Nos vemos en', h('b', {}, String(left)), h('span', { className: 'hl' }, left === 1 ? 'día' : 'días'), h('small', {}, nice(db.proxima.fecha).replace(/ de \d{4}$/, ''))] : ['Por fin', h('span', { className: 'pen', style: 'display:block;font-size:38px;line-height:.9;margin-top:6px' }, '¡hoy nos vemos!')]);
+  }],
+  tiburones: ['Tiburones', 'azul', () => h('button', { className: 'shark', onclick: tank }, stk('principal'), h('span', {}, 'tiburones'))],
+  daily: ['Daily post', 'rosa', () => {
+    const dp = db.daily[0];
+    return h('button', { className: 'card daily', onclick: () => go('daily') }, dp?.foto ? img(dp.foto, { className: 'cap' }) : h('span', { className: 'cap' }, stk('daily')), h('span', {}, h('b', {}, 'Daily post'), h('span', { className: 'pen clip' }, dp ? dp.texto || dp.sitio || 'Una captura' : 'Todavía no hay ninguno.'), dp && h('small', {}, `${name(dp.de)}, ${ago(dp.t)}`)), icon('go'));
+  }],
+  animo: ['Estado de ánimo', 'rosa', () => {
+    const mood = db.animo[0];
+    return h('div', { className: 'card mood' }, h('button', { onclick: () => me === 'ella' ? moodSheet() : calendar() }, mood && face(mood.texto),
       h('span', {}, h('span', { className: 'meta' }, me === 'ella' ? (mood ? `Te sientes, ${ago(mood.t)}` : 'Tu estado de ánimo') : 'Me siento' + (mood ? `, ${ago(mood.t)}` : '')), h('span', { className: 'pen', style: 'display:block' }, mood ? mood.texto : me === 'ella' ? '¿Cómo te sientes?' : 'Todavía no te digo'))),
-      h('button', { className: 'x', ariaLabel: 'Ver el calendario', onclick: calendar }, icon('cal'))),
-    songCard(),
-    upcoming(),
-    h('section', { className: 'card count' }, db.contadores.map(c => h('button', { onclick: () => counter(c.id) }, h('b', { className: 'hl', c: `var(--${c.c})` }, count(c)), c.texto))),
-    db.ramo && h('button', { className: 'flores', ariaLabel: 'Ver el ramo de flores', onclick: () => Ramo.show(db.ramo) }, Ramo.preview()),
-    h('button', { className: 'note', onclick: () => go('notitas') }, h('span', {}, h('span', { className: 'pen clip' }, note ? note.texto || (note.de === me ? 'Me dejaste una foto.' : 'Te dejé una foto.') : 'Todavía no hay notitas.'), h('small', {}, note ? `${name(note.de)}, ${ago(note.t)}` : 'Escribir una')), stk('nota')),
-    h('div', { className: 'row', style: 'margin-top:6px;justify-content:space-between' }, h('button', { onclick: nextVisit }, nx.fecha && left >= 0 ? 'Cambiar próxima fecha' : 'Poner próxima fecha'), bellReady() && h('button', { onclick: bell }, icon('bell'), 'Avisos'), me === 'el' && h('button', { onclick: settings }, icon('gear'), 'Ajustes')),
+      h('button', { className: 'x', ariaLabel: 'Ver el calendario', onclick: calendar }, icon('cal')));
+  }],
+  cancion: ['Canción', 'morado', () => songCard()],
+  agenda: ['Agenda', 'azul', z => {
+    const x = (db.agenda || []).filter(y => !y.hecho && since(y.dia) <= 0).sort(byDay).slice(0, z === 'c' ? 1 : 4); if (!x.length && !mine().w && !edit) return null;
+    return h('button', { className: 'card soon', onclick: () => go('agenda') }, mark(me === 'ella' ? 'Agenda' : 'Mi agenda', 'azul'), x.length ? x.map(y => h('span', { className: 'when' }, h('b', { className: 'hl', c: `var(--${KINDS[y.tipo][1]})` }, when(y)), h('span', {}, y.texto))) : empty2('Nada por ahora.'));
+  }],
+  listas: ['Listas', 'verde', z => {
+    const k = TABS[ls.get('lista')] ? ls.get('lista') : 'deseos', all = db.listas.filter(x => x.lista === k && !x.hecho).sort((a, b) => b.t - a.t), top = all.slice(0, z === 'c' ? 2 : 4), ks = Object.keys(TABS);
+    const to = n => { ls.set('lista', n); draw(); }, see = () => { tab = k; go('listas'); };
+    return h('div', { className: 'card mini' }, z === 'c' ? [h('button', { className: 'ttlb', onclick: see }, mark(TABS[k][0], 'verde')), turn('Ver otra lista', () => to(ks[(ks.indexOf(k) + 1) % 3]))] : h('div', { className: 'tabs' }, ks.map(n => h('button', { 'aria-pressed': String(n === k), onclick: () => to(n) }, h('span', {}, TABS[n][0])))),
+      top.length ? top.map(x => h('div', { className: 'chk' }, h('input', { type: 'checkbox', id: 'h' + x.id, onchange: async e => { if (!await save('Lista', d => { const y = d.listas.find(q => q.id === x.id); if (y) y.hecho = Date.now(); }, '¡Una menos!')) e.target.checked = false; } }), h('label', { htmlFor: 'h' + x.id }, x.texto))) : h('p', { className: 'meta none' }, 'Nada por ahora.'),
+      all.length > top.length && h('button', { className: 'meta rest', onclick: see }, `y ${all.length - top.length} más`));
+  }],
+  blog: ['Blog', 'azul', () => {
+    const p = [...db.blog].sort((a, b) => b.dia.localeCompare(a.dia) || b.t - a.t)[0], f = p?.fotos?.[0];
+    return h('button', { className: 'card daily', onclick: () => { if (!p) return go('blog'); postId = p.id; go('post'); } }, f ? img(f, { className: 'cap' }) : h('span', { className: 'cap' }, stk('blog')), h('span', {}, h('b', {}, 'Blog'), h('span', { className: 'pen clip' }, p ? p.titulo || p.texto : 'Todavía no hay nada.'), p && h('small', {}, `${name(p.de)}, ${nice(p.dia)}`)), icon('go'));
+  }],
+  contadores: ['Contadores', 'rosa', z => {
+    const count = c => { const f = [...c.fechas].sort().pop(); return f ? String(since(f)) : '?'; }, one = c => h('button', { onclick: () => counter(c.id) }, h('b', { className: 'hl', c: `var(--${c.c})` }, count(c)), c.texto);
+    if (z !== 'c') return h('section', { className: 'card count' }, db.contadores.map(one));
+    const i = Math.max(0, db.contadores.findIndex(c => c.id === ls.get('contador')));
+    return h('div', { className: 'card mini uno' }, one(db.contadores[i]), turn('Ver otro contador', () => { ls.set('contador', db.contadores[(i + 1) % db.contadores.length].id); draw(); }));
+  }],
+  ramo: ['Ramo de flores', 'morado', () => db.ramo && h('button', { className: 'flores', ariaLabel: 'Ver el ramo de flores', onclick: () => Ramo.show(db.ramo) }, Ramo.preview())],
+  notita: ['Notitas', 'rosa', z => {
+    const n = db.notas.find(x => !x.cuando);
+    return h('button', { className: z === 'c' ? 'card notec ' + (n?.de || '') : 'note', onclick: () => go('notitas') }, h('span', {}, h('span', { className: 'pen clip' }, n ? n.texto || (n.de === me ? 'Me dejaste una foto.' : 'Te dejé una foto.') : 'Todavía no hay notitas.'), h('small', {}, n ? `${name(n.de)}, ${ago(n.t)}` : 'Escribir una')), z !== 'c' && stk('nota'));
+  }],
+};
+const ALWAYS = { ella: ['foto', 'animo'], el: [] };            // cards that she cannot remove
+const usual = () => [['foto', 'a'], ...(daysLeft() >= 0 ? [['proxima', 'c'], ['tiburones', 'c']] : [['tiburones', 'a']]), ['daily', 'a'], ['animo', 'a'], ['cancion', 'a'], ['agenda', 'a'], ['contadores', 'a'], ['ramo', 'a'], ['notita', 'a']];
+function layout() {
+  const w = mine().w; if (!Array.isArray(w)) return usual();
+  const seen = new Set(), ok = w.filter(x => CARDS[x?.[0]] && SIZE[x[1]] && !seen.has(x[0]) && seen.add(x[0])).map(x => [x[0], x[1]]);
+  return [...ALWAYS[me].filter(k => !seen.has(k)).map(k => [k, 'a']), ...ok];
+}
+function home() {
+  if (edit) return arrange();
+  const nx = db.proxima;
+  return [
+    h('header', { className: 'home' }, stk('titulo'), h('h1', {}, db.titulo)), bellCard(),
+    h('div', { className: 'board' }, layout().map(([k, z]) => { const n = CARDS[k][2](z); return n && h('div', { className: `w ${z} w-${k}` }, n); })),
+    h('div', { className: 'row tools' }, h('button', { onclick: () => { edit = layout(); before = null; draw(); scrollTo(0, 0); } }, icon('board'), 'Acomodar'), bellReady() && h('button', { onclick: bell }, icon('bell'), 'Avisos'), h('button', { onclick: nextVisit }, icon('cal'), nx.fecha && daysLeft() >= 0 ? 'Cambiar fecha' : 'Próxima fecha'), me === 'el' && h('button', { onclick: settings }, icon('gear'), 'Ajustes')),
   ];
+}
+const choosePhoto = () => open('Elegir foto', h('div', { className: 'choose' }, store.photos().map((p, i) => h('button', { ariaLabel: `Foto ${i + 1}`, 'aria-pressed': String(p === mine().foto), onclick: async e => { e.currentTarget.parentNode.inert = true; if (await save('Inicio', d => { d.inicio ??= {}; d.inicio[me] = { ...d.inicio[me], foto: p }; }, 'Listo')) sheet.close(); else if (sheet.open) sheet.querySelector('.choose').inert = false; } }, img(p)))));
+
+// Arranging: hold a card and drag it, change its size, remove it or add another one. Nothing is kept until "Listo".
+let edit = null, before = null;
+function arrange() {
+  const again = () => { const y = scrollY; draw(); scrollTo(0, y); };
+  const done = h('button', { className: 'pri', onclick: async () => {
+    const w = edit, same = JSON.stringify(w) === JSON.stringify(usual()); if (JSON.stringify(w) === JSON.stringify(layout())) { edit = null; draw(); return scrollTo(0, 0); }
+    done.disabled = true; edit = null;
+    if (await save('Inicio', d => { d.inicio ??= {}; d.inicio[me] = { ...d.inicio[me], w: same ? undefined : w }; }, 'Listo')) scrollTo(0, 0); else { edit = w; draw(); }
+  } }, 'Listo');
+  const board = h('div', { className: 'board editing' }, edit.map(x => {
+    const [k, z] = x, n = CARDS[k][2](z), name_ = CARDS[k][0];
+    const box = h('div', { className: `w ${z} w-${k}`, tabIndex: 0, role: 'group', ariaLabel: `${name_}, ${SIZE[z]}. Flechas para moverla` }, h('div', { className: 'in', inert: true }, n || h('div', { className: 'card soonc' }, mark(name_, CARDS[k][1]), empty2(k === 'proxima' ? 'Aparece cuando pongas una fecha.' : 'Nada por ahora.'))),
+      !ALWAYS[me].includes(k) && h('button', { className: 'off', ariaLabel: `Quitar ${name_}`, onclick: () => { edit = edit.filter(y => y !== x); again(); } }, h('span', {}, icon('minus'))),
+      h('button', { className: 'size', ariaLabel: `Tamaño de ${name_}: ${SIZE[z]}. Cambiar`, onclick: () => { x[1] = z === 'c' ? 'a' : 'c'; again(); } }, h('span', {}, icon('size'), SIZE[z])));
+    box.dataset.k = k; box.addEventListener('keydown', e => {
+      const s = { ArrowUp: -1, ArrowLeft: -1, ArrowDown: 1, ArrowRight: 1 }[e.key], i = edit.indexOf(x); if (!s || e.target !== box || !edit[i + s]) return; e.preventDefault(); [edit[i], edit[i + s]] = [edit[i + s], edit[i]]; again(); app.querySelector(`[data-k=${k}]`).focus();
+    }); return box;
+  })); drag(board);
+  return [h('header', { className: 'arr' }, h('h1', {}, 'Acomoda tu inicio'), done), h('p', { className: 'meta', style: 'margin-top:6px' }, 'Mantén una tarjeta y arrástrala.'), board, h('button', { className: 'addw', onclick: addCard }, icon('plus'), 'Agregar tarjeta')];
+}
+function addCard() {
+  const list = h('div', { className: 'cards' }, Object.entries(CARDS).filter(([k]) => k !== 'ramo' || db.ramo).map(([k, c]) => {
+    const on = edit.some(x => x[0] === k); return h('div', {}, mark(c[0], c[1]), on ? h('small', {}, 'ya está') : h('button', { className: 'pri', ariaLabel: `Agregar ${c[0]}`, onclick: () => { edit.push([k, 'c']); draw(); k === 'fija' && !mine().foto ? choosePhoto() : addCard(); } }, icon('plus')));
+  }));
+  const at = sheet.open && sheet.querySelector('.cards') ? sheet.scrollTop : 0;
+  open('Agregar tarjeta', list, h('button', { className: 'reset', ariaLabel: before ? 'Deshacer' : 'Volver al acomodo original', onclick: () => {
+    if (before) { edit = before; before = null; } else { before = edit; edit = usual(); } draw(); sheet.close(); toast(before ? 'Como al principio. Tócalo otra vez para deshacer' : 'Como lo tenías');
+  } }, '↺')); sheet.scrollTop = at;
+}
+function drag(board) {
+  let box = null, hold = 0, on = false, x = 0, y = 0, x0 = 0, y0 = 0, gx = 0, gy = 0, last = null, calmAt = 0;
+  const cards = () => [...board.children], place = () => { box.style.transform = ''; const r = box.getBoundingClientRect(); box.style.transform = `translate(${x - gx - r.left}px,${y - gy - r.top}px) rotate(-1.5deg)`; };
+  const swap = to => {
+    const was = new Map(cards().map(c => [c, c.getBoundingClientRect()])), all = cards();
+    // The held card stays where it is in the page and the others go around it: otherwise the phone loses the finger.
+    const i = all.indexOf(box), j = all.indexOf(to); if (j > i) box.before(...all.slice(i + 1, j + 1)); else box.after(...all.slice(j, i));
+    for (const c of cards()) if (c !== box) { const a = was.get(c), b = c.getBoundingClientRect(); if (a.left !== b.left || a.top !== b.top) c.animate?.([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px)` }, { transform: 'none' }], { duration: matchMedia('(prefers-reduced-motion:reduce)').matches ? 0 : 170, easing: 'ease-out' }); }
+  };
+  const step = () => {
+    if (!on) return; const edge = 90, v = y < edge ? y - edge : y > innerHeight - edge ? y - innerHeight + edge : 0; if (v) scrollBy(0, v / 7);
+    const to = document.elementsFromPoint(x, y).map(e => e.closest?.('.editing > .w')).find(e => e && e !== box) || null;
+    if (to !== last) last = null;                                   // it left the last one, so that one counts again
+    if (to && !last && Date.now() > calmAt) { swap(to); last = to; calmAt = Date.now() + 190; }
+    place(); requestAnimationFrame(step);
+  };
+  const end = () => {
+    clearTimeout(hold); if (!box) return; const b = box; box = null; if (!on) return; on = false; b.classList.remove('up'); b.style.transform = '';
+    const o = cards().map(c => c.dataset.k); edit.sort((p, q) => o.indexOf(p[0]) - o.indexOf(q[0]));
+  };
+  board.addEventListener('pointerdown', e => {
+    const b = e.target.closest('.w'); if (!b || box || e.button || e.target.closest('.off,.size')) return; box = b; x = x0 = e.clientX; y = y0 = e.clientY;
+    hold = setTimeout(() => { const r = b.getBoundingClientRect(); gx = x - r.left; gy = y - r.top; on = true; last = null; b.classList.add('up'); try { b.setPointerCapture(e.pointerId); } catch {} navigator.vibrate?.(10); step(); }, e.pointerType === 'mouse' ? 60 : 230);
+  });
+  board.addEventListener('pointermove', e => { if (!box) return; x = e.clientX; y = e.clientY; if (!on && Math.hypot(x - x0, y - y0) > 9) { clearTimeout(hold); box = null; } });
+  for (const t of ['pointerup', 'pointercancel']) board.addEventListener(t, end);
+  board.addEventListener('touchmove', e => { if (on) e.preventDefault(); }, { passive: false }); board.addEventListener('contextmenu', e => e.preventDefault());
 }
 function tank() { location.href = 'tanque.html'; }
 const face = t => { const a = db.animos.find(x => x.t === t); return a && img('stickers/' + a.s, { className: 'stk' }); };
@@ -342,10 +454,6 @@ function writeWish(o) {
 const KINDS = { tarea: ['Tarea', 'azul'], examen: ['Examen', 'rosa'], recordatorio: ['Recordatorio', 'verde'] };
 const when = x => { const n = -since(x.dia), s = n === 0 ? 'hoy' : n === 1 ? 'mañana' : n === -1 ? 'ayer' : n > 1 && n < 7 ? new Date(num(x.dia) * 864e5).toLocaleDateString('es-MX', { timeZone: 'UTC', weekday: 'long' }) + ` ${+x.dia.slice(8)}` : nice(x.dia); return s + (x.hora ? `, ${x.hora}` : ''); };
 const byDay = (a, b) => (a.dia + (a.hora || '99')).localeCompare(b.dia + (b.hora || '99'));
-function upcoming() {
-  const x = (db.agenda || []).filter(y => !y.hecho && since(y.dia) <= 0).sort(byDay).slice(0, 2); if (!x.length) return null;
-  return h('button', { className: 'card soon', onclick: () => go('agenda') }, x.map(y => h('span', {}, h('b', { className: 'hl', c: `var(--${KINDS[y.tipo][1]})` }, when(y)), h('span', {}, y.texto))));
-}
 function agenda() {
   const all = [...(db.agenda || [])].sort(byDay), open_ = all.filter(x => !x.hecho), done = all.filter(x => x.hecho).sort((a, b) => b.hecho - a.hecho).slice(0, 30);
   const row = x => h('div', { className: 'task' + (x.hecho ? ' done' : '') + (me === 'ella' ? '' : ' ro') },
@@ -419,7 +527,7 @@ async function bellCheck() {
 }
 // Opens what a notification talks about.
 function visit(ir) {
-  if (!db || !me) return; if (sheet.open) { if (sheet.querySelector('form')) return; sheet.close(); }
+  if (!db || !me || edit) return; if (sheet.open) { if (sheet.querySelector('form')) return; sheet.close(); }
   go(PAGES[ir] && ir !== 'post' ? ir : 'inicio'); if (ir === 'sentir' && me === 'ella') moodSheet();
 }
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', async e => { if (!e.data?.ir) return; await refresh(); visit(e.data.ir); });
@@ -474,12 +582,12 @@ function setup() {
 }
 
 async function refresh() {
-  if (!store || !db || !me || busy || document.querySelector('dialog[open]') || asleep || document.hidden || Date.now() - (store.wrote || 0) < 15000) return;
+  if (!store || !db || !me || busy || edit || document.querySelector('dialog[open]') || asleep || document.hidden || Date.now() - (store.wrote || 0) < 15000) return;
   asleep = true; const before = JSON.stringify(db);
   try { await store.load(); await store.list(); if (!busy && JSON.stringify(store.db) !== before) { db = store.db; if (!sheet.open) draw(); } } catch (e) { if (e.kind === 'key') { ls.set('token'); ask('La llave cambió. Escribe la contraseña otra vez.'); } } finally { asleep = false; }
 }
 document.addEventListener('visibilitychange', refresh); setInterval(refresh, 60000);
-if (!CFG.demo) Store.keepFresh(() => !busy && !asleep && !document.querySelector('dialog[open]'), () => { if (me && db && page !== 'inicio') history.replaceState(null, '', '#ir=' + (page === 'post' ? 'blog' : page)); location.reload(); });
+if (!CFG.demo) Store.keepFresh(() => !busy && !edit && !asleep && !document.querySelector('dialog[open]'), () => { if (me && db && page !== 'inicio') history.replaceState(null, '', '#ir=' + (page === 'post' ? 'blog' : page)); location.reload(); });
 
 (async () => {
   if (CFG.demo) { store = new Store.Trial(); db = store.db; return me ? draw() : who(); }
